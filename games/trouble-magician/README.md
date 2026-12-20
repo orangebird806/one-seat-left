@@ -1,8 +1,8 @@
-# 出包魔法师 · 星塔之夜 v2.0.1
+# 出包魔法师 · 星塔之夜 v2.1.0
 
 2～5 人的网页桌游。你能看见桌上每个人的魔法石，唯独看不见自己的。可以和朋友联机、挑战血月，或在白昼课堂里与导师弦钥拆解同一手牌。手机和电脑都能玩。
 
-[Windows x64](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-windows-x86_64.zip) · [Linux x86_64](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-linux-x86_64.tar.gz) · [全部附件与版本说明](https://github.com/orangebird806/one-seat-left/releases/tag/v2.0.1)
+[Windows x64](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/trouble-magician-v2.1.0-windows-x86_64.zip) · [Linux x86_64](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/trouble-magician-v2.1.0-linux-x86_64.tar.gz) · [全部附件与版本说明](https://github.com/orangebird806/one-seat-left/releases/tag/v2.1.0)
 
 下载后请看[玩家包](#玩家包)。下文的开发命令都在合集的 `games/trouble-magician` 目录中运行。
 
@@ -18,6 +18,10 @@
 
 ## 先玩一局
 
+咏唱时，法术从施法者的头像飞向目标，念空会反噬自己。爱心随命中变化。看「咏唱记录」可以按顺序回顾其他人念了什么，红色 × 表示念空。
+
+从 v2.1.0 起，新开的对局支持整局回放。普通、血月和学习桌打到终局后，点「白昼复盘」逐手看，或点「导出回放」保存。下次在大厅点「导入回放」，选 `*.replay.json` 就能继续看。分享前请留意，收到文件的人可以查看全桌的牌。旧版已开局的房间仍能继续玩，缺少完整记录时无法导出整局。
+
 - 「和 AI 开一局」在流星划过的星塔上开桌，由简单、标准和困难各一位陪你打四人局。自建房可混搭，取消房主参与即可旁观。
 - 「血月挑战」让你迎战三位弦钥。其他对局只要有电脑，且全部电脑选血月，桌面也会变成红黑夜景。
 - 「学习模式」固定为白天，最多一位真人。导师用本席能看到的信息推演。收起提示，自己先猜一手，然后翻笔记、选另一招、换个条件试试。全内置 AI 练习桌可以单步演示。
@@ -31,7 +35,7 @@
 - **Windows x64** 解压整个目录。自己玩双击「仅本机启动.bat」。要和局域网里的朋友玩，双击「启动游戏.bat」，把窗口里显示的地址发给朋友。
 - **Linux x86_64** 需要 glibc 2.34 或更高版本。解压后在包内执行 `./start.sh`，访问 [127.0.0.1:3000](http://127.0.0.1:3000/)。局域网开桌可用 `BIND_ADDR=0.0.0.0:3000 ./start.sh`，朋友通过房主的局域网地址加入。
 - **更新与备份** 关闭旧服务，将新包解压到另一个文件夹，再把原来的 `data/` 复制过去。个人课间题保留在原浏览器和站点中。
-- **校验** 两个玩家包各约 12 MB，自带四档 AI 和导师。可以用 [SHA256SUMS.txt](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/SHA256SUMS.txt) 核对下载文件。包内的 `VERSION.json` 和 `CHECKSUMS.json` 记录版本及各文件的校验值。
+- **校验** 两个玩家包各约 12 MB，自带四档 AI 和导师。可以用 [SHA256SUMS.txt](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/SHA256SUMS.txt) 核对下载文件。包内的 `VERSION.json` 和 `CHECKSUMS.json` 记录版本及各文件的校验值。
 
 ## 源码资源
 
@@ -39,9 +43,9 @@
 
 | 附件 | 内容 | 用途 |
 | --- | --- | --- |
-| [models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-models.zip) | 15 份模型 | 编译游戏服务端 |
-| [art.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-art.zip) | 5 张头像、3 张场景 | 构建网页 |
-| [test-models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-test-models.zip) | 6 份历史模型 | 回归测试和评测 |
+| [models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/trouble-magician-v2.1.0-models.zip) | 15 份模型 | 编译游戏服务端 |
+| [art.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/trouble-magician-v2.1.0-art.zip) | 5 张头像、3 张场景 | 构建网页 |
+| [test-models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/trouble-magician-v2.1.0-test-models.zip) | 6 份历史模型 | 回归测试和评测 |
 
 离线安装时，把所需 ZIP 原名放到同一个目录，运行 `python3 tools/resources.py --from-dir /path/to/downloads`。可加 `--all` 安装测试模型。资源有本地修改时脚本会停止，备份后可以用 `--repair` 恢复发布版。只想核对文件可用 `--check`。构建与验证玩家包见[发布说明](releases/README.md)。
 
@@ -127,9 +131,12 @@ python3 tools/build_lessons.py --check
 python3 tests/integration.py
 python3 tests/round4_rooms.py
 python3 tests/learning.py
+python3 tests/replays.py
 ```
 
 GNU Windows 构建时使用 `cargo +1.94.0-x86_64-pc-windows-gnu test --workspace --locked --target x86_64-pc-windows-gnu`，build 命令同理。集成测试使用临时数据目录与临时端口，覆盖真人对战、完整比赛、AI 席位和难度确认、权限、版本冲突、隐藏信息、服务重启和模拟器协议。
+
+用 Chrome 和 `playwright-core` 运行 `node tests/replay_ui.cjs`，可以检查赛后复盘、导入导出、座位动效及不同屏宽下的显示。`CHROME` 可指定浏览器路径。
 
 ## 许可
 

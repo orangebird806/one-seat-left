@@ -2,7 +2,7 @@
 // beliefs. A change of winner need not be monotone. Do not interpolate.
 import { Confidence, ConfidencePoint, Lesson, cast, index, name, pct } from "./reading";
 
-const short=["停","巨龙","幽灵","梦","猫头鹰","雷电","风雪","火球","药水"];
+const short=["停","巨龙","幽灵","梦","猫头鹰","闪电","风雪","火球","药水"];
 
 export function switches(c:Confidence) {
   const starts:number[]=[];

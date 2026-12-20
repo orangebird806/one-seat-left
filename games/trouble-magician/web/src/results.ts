@@ -76,7 +76,7 @@ function reveal(r:Room,g:Game) {
   return `<p class="leftovers">你的剩牌　${hand.map(k=>spells[k-1].name).join("、")}</p>`;
 }
 
-export function resultPanel(r:Room,g:Game,busy:boolean) {
+export function resultPanel(r:Room,g:Game,busy:boolean, chant="") {
   if (!g.result) return "";
   const finished=g.phase==="finished";
   const move=finalMove(r,g);
@@ -90,9 +90,14 @@ export function resultPanel(r:Room,g:Game,busy:boolean) {
   return `<section class="result-panel settlement" aria-label="第 ${g.round} 轮结算">
     <div class="eyebrow">第 ${g.round} 轮　·　${finished?"终局":"本轮结算"}</div>
     <h2>${title}</h2><p class="why">${finished?move+"。":""}${why}</p>
-    ${tally(r,g)}${reveal(r,g)}
-    <div class="end-actions">${finished ? again+`<button class="secondary" data-modal="create">${again?"换个配置":"再开一桌"}</button>` : next}
+    ${chant}${tally(r,g)}${reveal(r,g)}
+    <div class="end-actions">
+    ${finished && r.replay_available ? `<button class="primary" data-open-replay ${disabled}>☀ 白昼复盘</button>
+      <button class="secondary" data-export-replay ${disabled}>导出回放 ↓</button>` : ""}
+    ${finished ? again+`<button class="secondary" data-modal="create">${again?"换个配置":"再开一桌"}</button>` : next}
     ${r.learning && r.review_sequence ? `<button class="secondary" data-modal="recap">课后小笺</button>
       <button class="text-btn review-link" data-modal="review">复盘第 ${r.review_sequence} 手　↶</button>` : ""}
-    </div></section>`;
+    </div>
+    ${finished && r.replay_available ? '<p class="replay-disclosure">回放隐去昵称和房间信息。分享文件后，对方可以查看所有人的牌。</p>' : ""}
+    </section>`;
 }

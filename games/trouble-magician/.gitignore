@@ -2,6 +2,8 @@
 /web/node_modules/
 /web/dist/
 /data/
+/replays/
+*.replay.json
 *.log
 .env
 /training/data/

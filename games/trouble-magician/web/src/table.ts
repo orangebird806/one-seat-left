@@ -32,6 +32,7 @@ export type Game = {
     kind: string;
     spell: number | null;
     die: number | null;
+    hp_changes?: number[];
   }[];
 };
 export type Room = {
@@ -53,6 +54,7 @@ export type Room = {
   learning: boolean;
   lesson_seat: number | null;
   review_sequence: number | null;
+  replay_available?: boolean;
   playback: "auto" | "paused" | "step" | null;
 };
 export const spells = [
@@ -85,7 +87,7 @@ export const spells = [
     icon: "owl",
   },
   {
-    name: "雷电风暴",
+    name: "闪电风暴",
     short: "↑↓ 攻击上下方",
     desc: "上方和下方邻座各失去 1 点生命。首尾相邻；两人局对手只受到 1 点伤害。",
     color: "#e4c969",
@@ -127,3 +129,12 @@ export const esc = (s: unknown) =>
         c
       ]!,
   );
+
+export function hearts(hp: number, delta = 0, elapsed = 0) {
+  const marks = Array.from({length:6}, (_,j) => {
+    const state = j < hp ? "alive" : "";
+    const change = j < hp && j >= hp-delta ? "hp-up" : j >= hp && j < hp-delta ? "hp-down" : "";
+    return `<span aria-hidden="true" class="${state} ${change}">♥</span>`;
+  });
+  return `<span class="hp" style="--elapsed:${-elapsed}ms" role="img" aria-label="${hp} 点生命">${marks.join("")}</span>`;
+}

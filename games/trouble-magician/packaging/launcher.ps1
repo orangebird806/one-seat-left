@@ -18,7 +18,7 @@ $data = Join-Path $root 'data'
 
 function Write-Banner {
     Write-Host ''
-    Write-Host '  出包魔法师 · 星塔之夜 v2.0.1 · © 2026 orangebird' -ForegroundColor Yellow
+    Write-Host '  出包魔法师 · 星塔之夜 v2.1.0 · © 2026 orangebird' -ForegroundColor Yellow
     Write-Host '     本地服务器启动器' -ForegroundColor DarkGray
     Write-Host ''
 }

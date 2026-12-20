@@ -21,6 +21,7 @@ use std::{
 use tokio::sync::Mutex;
 use tower_http::services::ServeDir;
 mod classroom;
+mod replay;
 use classroom::{Classroom, Playback};
 
 #[derive(Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
@@ -90,6 +91,8 @@ struct Room {
     created: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     classroom: Option<Classroom>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    recording: Option<replay::Recording>,
 }
 struct Store {
     rooms: HashMap<String, Room>,
@@ -212,6 +215,8 @@ async fn save(store: &mut Store, mut room: Room) -> Result<(), ApiError> {
     update_agents(&mut room);
     if let (Some(study), Some(g)) = (&mut room.classroom, &room.game) {
         study.record(g)?;
+    } else if let (Some(log), Some(g)) = (&mut room.recording, &room.game) {
+        replay::append(&mut log.actions, g)?;
     }
     let bytes = serde_json::to_vec(&room).map_err(|_| bad("无法编码房间"))?;
     let tmp = store.path.join(format!("{}.tmp", room.code));
@@ -280,6 +285,7 @@ fn view(room: &Room, host: bool, seat: Option<usize>) -> Value {
         "playback":room.classroom.as_ref().map(|study|study.playback),
         "lesson_seat":classroom::focus(room,host,seat),
         "review_sequence":classroom::previous(room,seat),
+        "replay_available":replay::available(room,host,seat),
         "seats":room.seats.iter().map(|s|json!({"name":s.name,"kind":s.kind,"occupied":s.token.is_some(),"ready":s.ready,"difficulty":s.difficulty,"driver":s.driver,"ai_version":s.network.as_ref().map(|n|format!("residual-nn-v1/{}",n.id)).or_else(||s.agent.as_ref().map(|a|a.version.id()))})).collect::<Vec<_>>(),"game":game})
 }
 #[derive(Deserialize)]
@@ -402,6 +408,7 @@ async fn create(State(shared): State<Shared>, Json(req): Json<Create>) -> ApiRes
         game: None,
         revision: 0,
         created: now(),
+        recording: None,
         classroom: req.learning.then(|| {
             Classroom::new(
                 req.players,
@@ -506,7 +513,9 @@ async fn start(
     if room.seats.iter().any(|s| s.token.is_none() || !s.ready) {
         return Err(bad("请等待真人加入，并连接所有 AI 接口"));
     }
-    room.game = Some(Game::new(room.seats.len(), rand::random(), req.first).map_err(|e| bad(&e))?);
+    let seed = rand::random();
+    room.game = Some(Game::new(room.seats.len(), seed, req.first).map_err(|e| bad(&e))?);
+    room.recording = Some(replay::Recording::new(seed, req.first));
     room.revision += 1;
     save(&mut store, room).await?;
     // The initial response already includes the concrete, pinned bot versions.
@@ -780,6 +789,11 @@ async fn main() {
         .route("/rooms", post(create))
         .route("/rooms/{code}/join", post(join))
         .route("/rooms/{code}/state", get(state))
+        .route("/rooms/{code}/replay", get(replay::export))
+        .route(
+            "/replays",
+            post(replay::open).layer(axum::extract::DefaultBodyLimit::max(replay::MAX_BYTES)),
+        )
         .route("/rooms/{code}/lesson", get(classroom::lesson))
         .route("/rooms/{code}/recap", get(classroom::recap))
         .route("/rooms/{code}/review", get(classroom::review))
@@ -827,6 +841,7 @@ mod tests {
             revision: 1,
             created: 0,
             classroom: None,
+            recording: None,
             game: Some(Game::new(n, 416, 1).unwrap()),
             seats: (0..n)
                 .map(|i| Seat {

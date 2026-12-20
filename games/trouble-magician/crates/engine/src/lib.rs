@@ -38,6 +38,10 @@ pub struct Event {
     pub kind: String,
     pub spell: Option<u8>,
     pub die: Option<u8>,
+    /// Public HP changes caused by this cast, before empty-hand scoring.
+    /// Absent on non-casts and on events saved by older servers.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hp_changes: Vec<i8>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Game {
@@ -196,7 +200,18 @@ impl Game {
             kind: kind.into(),
             spell,
             die,
+            hp_changes: vec![],
         });
+    }
+    fn log_cast(&mut self, kind: &str, spell: u8, die: Option<u8>, mut before: Vec<i8>) {
+        if !self.record_events {
+            return;
+        }
+        for (delta, player) in before.iter_mut().zip(&self.players) {
+            *delta = player.hp as i8 - *delta;
+        }
+        self.log(kind, Some(spell), die);
+        self.events.last_mut().unwrap().hp_changes = before;
     }
     pub fn hand_count(&self, seat: usize) -> u8 {
         self.players[seat].hand.iter().sum()
@@ -356,6 +371,11 @@ impl Game {
                 self.check_round();
             }
             Action::Cast { spell } => {
+                let before = if self.record_events {
+                    self.players.iter().map(|p| p.hp as i8).collect()
+                } else {
+                    vec![]
+                };
                 if self.players[seat].hand[spell as usize] == 0 {
                     let damage = if spell == 1 {
                         self.random(3) as u8 + 1
@@ -363,10 +383,11 @@ impl Game {
                         1
                     };
                     self.players[seat].hp = self.players[seat].hp.saturating_sub(damage);
-                    self.log(
+                    self.log_cast(
                         "miscast",
-                        Some(spell),
+                        spell,
                         if spell == 1 { Some(damage) } else { None },
+                        before,
                     );
                     if self.players[seat].hp == 0 {
                         self.finish("backfire", None);
@@ -416,7 +437,7 @@ impl Game {
                     8 => self.heal(seat, 1),
                     _ => unreachable!(),
                 }
-                self.log("cast", Some(spell), die);
+                self.log_cast("cast", spell, die, before);
                 if self.phase != Phase::ChooseSecret {
                     self.check_round();
                 }
@@ -514,6 +535,24 @@ mod tests {
         g.players[0].hand[8] = 2;
         g
     }
+    #[test]
+    fn public_effects_use_actual_damage_and_healing_before_settlement() {
+        let mut g = fixture(4);
+        g.players[0].hand[2] = 1;
+        g.players[0].hp = 5;
+        g.step(0, Action::Cast { spell: 2 }).unwrap();
+        assert_eq!(g.events[0].hp_changes, [1, -1, -1, -1]);
+        g.step(0, Action::Cast { spell: 8 }).unwrap();
+        assert_eq!(g.events[1].hp_changes, [0; 4]);
+        g.step(0, Action::Cast { spell: 8 }).unwrap();
+        assert_eq!(g.events[2].hp_changes, [0; 4]);
+        assert_eq!(g.players[1].hp, 0);
+        let mut g = fixture(3);
+        g.players[0].hp = 1;
+        g.step(0, Action::Cast { spell: 1 }).unwrap();
+        assert_eq!(g.events[0].hp_changes, [-1, 0, 0]);
+    }
+
     #[test]
     fn conservation_and_setup() {
         for n in 2..=5 {

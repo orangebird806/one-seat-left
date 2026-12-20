@@ -4,7 +4,7 @@
 
 ## 服务状态
 
-`GET /api/health` 无需凭证。v2.0.1 服务端返回 `{"ok":true,"ruleset":"standard-1","version":"2.0.1"}`。其中 `version` 是服务端的版本号，房间与 AI 接口仍为 v1。
+`GET /api/health` 无需凭证。v2.1.0 服务端返回 `{"ok":true,"ruleset":"standard-1","version":"2.1.0"}`。其中 `version` 是服务端的版本号，房间与 AI 接口仍为 v1。
 
 ## 创建与加入
 
@@ -70,11 +70,22 @@
 - 复盘中的「翻牌对答案」只在网页上使用本轮已结算的真人视角、轮末手牌与公开日志倒推。对每种与这些记录相容的手牌，网页可用原有 `branches` 检查第一处念空或当场收尾机会。`GET /review`、`GET /recap` 及导出接口均不附加这份结果。新一轮、旁观视角和缺少完整本轮日志时不显示。
 - 上述内容是当前版本的只读解释。提交行动仍以实时 `game.legal_actions` 为准。界面读法见[白昼课堂](MENTOR.md)。
 
+## 赛后整局回放
+
+普通、血月和学习桌从开局开始记录。`state.replay_available` 只在整场结束、记录完整且当前身份有权查看时为真。旧版已开局的房间缺少记录时仍可继续游戏。
+
+- `GET /rooms/{code}/replay` 用房主或参赛真人凭证下载整局。服务端重走每步并核对终局，外接 AI 凭证不能导出。文件隐去房间码、昵称、凭证和 AI 内部状态。**发牌种子与整局行动可还原全部手牌及秘密石。**
+- `POST /replays` 接收 JSON。把完整文件对象放进 `replay` 字段，再传 `page` 和可选的 `seat`。无需房间凭证，服务端按标准规则检查整场行动、比分和赢家。请求不创建房间，不写存档。请求体限 256 KiB，最多 2048 手。
+- `seat` 为从 0 开始的座位编号，省略时用文件的 `focus`。`page` 为 `table` 时，返回 `frames` 和 `hands`。第 0 帧为开局，第 N 帧为行动 N 结算后，每帧只附上新增事件。该视角本人的手牌单独放在 `hands` 的对应位置，方便选择翻看。
+- `page` 为 `recap` 时读取指定席位的课后小笺。`page` 为 `review` 时可传从 1 开始的 `number`，回到该席施法或收手前的观察，省略时取该席最近的一手。导师只使用当时看得见的信息。
+
+文件的 `format` 为 `trouble-magician-replay-v1`，`ruleset` 对应引擎规则版本。`seed` 为十进制字符串，避免 JavaScript 整数精度损失。`first` 是起始席位，`seats` 记录各席类型及 AI 配置，`actions` 按顺序保存 `[seat, action]`。`scores` 和 `winners` 记录终局结果。手工还原的旧档可用 `uncertain_secrets` 标记无法核实的选石行动号，网页会提示可能影响推演。
+
 ## 观察与开局
 
 `GET /rooms/{code}/state`：返回房间 `revision`、`seats`、`seat`、`is_host`、`game`。开局前 `game` 为 null。建议每秒获取一次，行动失败后重新获取。
 
-`POST /rooms/{code}/start`：房主发送 `{"revision":5,"first":0}`。所有席位必须占用且就绪。`first` 为起始玩家（实体规则最年长者，由房主选择）；网页对局的种子来自服务端随机源，不向客户端公开。
+`POST /rooms/{code}/start`：房主发送 `{"revision":5,"first":0}`。所有席位必须占用且就绪。`first` 为起始玩家（实体规则最年长者，由房主选择）；网页对局的种子来自服务端随机源，游戏中不公开，终局后随整局回放导出。
 
 `game` 的主要字段：
 
@@ -91,11 +102,11 @@
 | `deck_count` | 未使用牌堆数量 |
 | `secret_slots` | 尚可选择的秘密石索引，0～3；没有内容 |
 | `legal_actions` | 自己当前可执行的行动，旁观者为空 |
-| `events` | 最近至多 100 条公开事件；客户端可自行保留更长历史 |
+| `events` | 最近至多 100 条公开事件。`cast` 和 `miscast` 的 `hp_changes` 按座位顺序列出实际生命变化，回血为正，扣血为负。旧事件可能没有此字段 |
 | `result` | 本轮原因、获胜座位、各座位本轮新增分数 |
 | `winners` | 比赛结束后的胜者座位列表 |
 
-参与者 `players[自己].hand` 在比赛中为 null，其他人的 hand 为法术编号数组；每轮 `round_end` 以及比赛 `finished` 后，真人参与者自己的 hand 也会返回（AI 席位仍保持普通观察视图，不返回自己的手牌）。`secrets` 仅自己可见。普通旁观者的所有 hand 和 secrets 都为 null；当房间所有座位都是内置 AI（`driver=builtin`）且请求者是旁观房主时，`players[].hand` 全部返回，方便观战，但 secrets 仍为 null。`secret_count` 和 `hand_count` 始终公开。sequence 和 last_transition 提供独立于显示日志的公开连续行动信息。seats 包含 driver 与 ai_version，但不返回内部 AI 记忆或权重。没有完整牌堆、随机种子、其他人的秘密石或服务器状态接口。客户端可基于此前公开信息保留记忆。
+参与者 `players[自己].hand` 在比赛中为 null，其他人的 hand 为法术编号数组；每轮 `round_end` 以及比赛 `finished` 后，真人参与者自己的 hand 也会返回（AI 席位仍保持普通观察视图，不返回自己的手牌）。`secrets` 仅自己可见。普通旁观者的所有 hand 和 secrets 都为 null；当房间所有座位都是内置 AI（`driver=builtin`）且请求者是旁观房主时，`players[].hand` 全部返回，方便观战，但 secrets 仍为 null。`secret_count` 和 `hand_count` 始终公开。sequence 和 last_transition 提供独立于显示日志的公开连续行动信息。seats 包含 driver 与 ai_version，但不返回内部 AI 记忆或权重。对局中的观察不包含完整牌堆、随机种子、其他人的秘密石或服务器内部状态。客户端可基于此前公开信息保留记忆。
 
 ## 行动
 

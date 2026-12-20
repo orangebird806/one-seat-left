@@ -120,7 +120,7 @@ function spellEffect(r:Room,g:Game,l:Lesson,s:number):string {
     case 3: return me.hp<6 ? "先做个好梦，能回多少血就看骰子啦。" : "血是满的，可梦醒了，手里也少了一块。";
     case 4: return g.secret_slots.length ? "让猫头鹰替我们偷看一块秘密石。活到轮末，它还值一分。" :
       "猫头鹰的窝已经空了。好在念对了，手里还能少一块。";
-    case 5: return targets.length===1 ? "一对一呀。雷电从两边打过来，也只能拿走一滴血。" : "两边一起劈。一声咒语换两滴血，划算吧？";
+    case 5: return targets.length===1 ? "一对一呀。闪电从两边打过来，也只能拿走一滴血。" : "两边一起劈。一声咒语换两滴血，划算吧？";
     case 6: return `风雪往下吹。念对了，${seat(r,weak.i)}就得少一滴血。`;
     case 7: return g.players.length===2?"一对一，风雪和火球都能打到对手。":`我想让${seat(r,weak.i)}尝尝火球的味道。`;
     default: return me.hp<6 ? "先悄悄补一滴血。喝完还想接着念，就只剩药水了。" : "满血喝药有点浪费呀。好在能少一块石头。";
@@ -298,7 +298,7 @@ function immediate(r:Room,g:Game,l:Lesson,a:Line,b:Line) {
   if (!weak.length) return;
   const foe=seat(r,weak[0].i);
   if (weak.length===2 && s===5)
-    return `两边都只剩一滴血。雷电一中，能一起带走，拿 ${gain} 分。我有 ${rate} 的把握。`;
+    return `两边都只剩一滴血。闪电一中，能一起带走，拿 ${gain} 分。我有 ${rate} 的把握。`;
   if (me.hp===1 && a.outcomes.backfire+.10<b.outcomes.backfire)
     return `咱们和${foe}都剩一滴血。猜中拿 ${gain} 分，猜错就出局。我押这声，${rate}。`;
   if (l.probabilities[b.spell]>hit && path(b)<.05)

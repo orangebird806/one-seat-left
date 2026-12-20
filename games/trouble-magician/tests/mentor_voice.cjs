@@ -351,7 +351,7 @@ function verify({game:g, lesson:l, id, example}) {
     }
     if(id==='even'){
       assert.deepEqual(switches(conf),[1,3,4])
-      assert.match(grid,/7 次.*猫头鹰.*2 次.*雷电风暴/s)
+      assert.match(grid,/7 次.*猫头鹰.*2 次.*闪电风暴/s)
       assert.equal(guardedChoice(l).t.spell,5)
     }
   }
@@ -392,7 +392,7 @@ function verify({game:g, lesson:l, id, example}) {
   if(id==='fork'){
     assert.match(note.text,/猫头鹰.*暴风雪.*喝药.*清空/)
     assert.match(prev,/照旧筛选后招.*27\.96%.*27\.58%/)
-    assert.match(prev,/雷电风暴.*0\.995%.*40%.*10\.9%/s)
+    assert.match(prev,/闪电风暴.*0\.995%.*40%.*10\.9%/s)
   }
   if(id==='chorus'){
     assert.equal(note.topic,'series')
@@ -457,7 +457,7 @@ function verify({game:g, lesson:l, id, example}) {
   if(id==='even') {
     assert.equal(note.topic,'guarded')
     assert.equal(note.rival,5)
-    assert.match(note.text,/80\.2%.*51\.5%.*雷电风暴藏线索/)
+    assert.match(note.text,/80\.2%.*51\.5%.*闪电风暴藏线索/)
   }
   if (a.discretion) {
     conceal++
@@ -515,7 +515,7 @@ function verify({game:g, lesson:l, id, example}) {
     assert.equal(winner,1)
     assert.equal(note.rival,6)
     assert.match(note.text,/两滴血.*1、4、6、6、8.*49\.3%/)
-    assert.doesNotMatch(note.text,/雷电风暴|没有机会|一定|没下回合/)
+    assert.doesNotMatch(note.text,/闪电风暴|没有机会|一定|没下回合/)
     assert(Math.abs(l.hands[0].probability-.481942)<.000001)
     assert(Math.abs(l.hands[0].counted-1/42)<.000001)
     assert.deepEqual(chosen.finishes.map(x=>x.spells),[[1,4,6,6,8],[1,4,6,6]])

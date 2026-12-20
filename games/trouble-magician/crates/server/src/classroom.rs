@@ -5,7 +5,7 @@ use super::*;
 use std::sync::Mutex as CacheLock;
 
 mod recap;
-pub(super) use recap::recap;
+pub(super) use recap::{recap, recap_book};
 
 static LIMIT: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
 
@@ -24,7 +24,7 @@ pub(super) struct Classroom {
     // Keep only an initial deal and the actions, not a copy of every
     // intermediate hand distribution. Never serialized by the view API.
     initial: Option<Game>,
-    actions: Vec<(usize, Action)>,
+    pub(super) actions: Vec<(usize, Action)>,
     #[serde(skip)]
     cache: Arc<CacheLock<HashMap<usize, Progress>>>,
 }
@@ -85,17 +85,21 @@ impl Classroom {
         if g.sequence == self.actions.len() as u64 {
             return Ok(());
         }
-        let transition = g
-            .last_transition
-            .as_ref()
-            .filter(|t| t.sequence == g.sequence && t.sequence == self.actions.len() as u64 + 1)
-            .ok_or_else(|| bad("练习记录不连续"))?;
-        self.actions
-            .push((transition.player, transition.action.clone()));
+        replay::append(&mut self.actions, g)?;
         if self.playback == Playback::Step {
             self.playback = Playback::Paused;
         }
         Ok(())
+    }
+
+    /// Called only after the replay has reached a verified terminal state.
+    pub(super) fn from_replay(mut initial: Game, actions: Vec<(usize, Action)>) -> Self {
+        let mut book = Self::new(initial.players.len(), false);
+        initial.events.clear();
+        initial.record_events = false;
+        book.initial = Some(initial);
+        book.actions = actions;
+        book
     }
 
     fn page(&self, seat: usize, spectator: bool) -> Result<Value, String> {
@@ -313,34 +317,40 @@ async fn review_at(
     headers: HeaderMap,
     requested: Option<String>,
 ) -> ApiResult<Value> {
-    let (revision, seat, book, action, numbers) = {
+    let (revision, seat, book) = {
         let store = shared.lock().await;
         let room = find(&store, &code)?;
         let seat = student(room, &headers)?;
-        let classroom = room.classroom.as_ref().unwrap();
-        let numbers: Vec<_> = decisions(classroom, seat).collect();
-        let number = match requested {
-            None => numbers
-                .last()
-                .copied()
-                .ok_or_else(|| bad("还没有可以复盘的出招"))?,
-            Some(raw) => raw
-                .parse::<usize>()
-                .ok()
-                .filter(|k| numbers.binary_search(k).is_ok())
-                .ok_or_else(|| bad("这一手不在你的复盘记录里"))?,
-        };
-        let mut book = classroom.clone();
-        let action = book.actions[number - 1].1.clone();
-        book.actions.truncate(number - 1);
-        book.cache = Default::default();
-        // Events are normally omitted from replays. This local copy adds
-        // public, current-round actions for the question, never the answer.
-        if let Some(initial) = book.initial.as_mut() {
-            initial.record_events = true;
-        }
-        (room.revision, seat, book, action, numbers)
+        (room.revision, seat, room.classroom.clone().unwrap())
     };
+    let number = requested
+        .map(|s| {
+            s.parse::<usize>()
+                .map_err(|_| bad("这一手不在你的复盘记录里"))
+        })
+        .transpose()?;
+    review_book(revision, seat, book, number).await
+}
+
+pub(super) async fn review_book(
+    revision: u64,
+    seat: usize,
+    mut book: Classroom,
+    requested: Option<usize>,
+) -> ApiResult<Value> {
+    let numbers: Vec<_> = decisions(&book, seat).collect();
+    let number = match requested {
+        Some(n) if numbers.binary_search(&n).is_ok() => n,
+        Some(_) => return Err(bad("这一手不在你的复盘记录里")),
+        None => *numbers.last().ok_or_else(|| bad("还没有可以复盘的出招"))?,
+    };
+    let action = book.actions[number - 1].1.clone();
+    book.actions.truncate(number - 1);
+    book.cache = Default::default();
+    // A private copy adds the current round's public trail, never the answer.
+    if let Some(initial) = book.initial.as_mut() {
+        initial.record_events = true;
+    }
     let permit = LIMIT.acquire().await.map_err(|_| bad("导师暂时离席"))?;
     let (progress, mut game) = tokio::task::spawn_blocking(move || {
         let _permit = permit;

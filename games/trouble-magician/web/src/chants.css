@@ -1,0 +1,82 @@
+/* The scene stays inside the seats. Only the portraits and their real hearts move. */
+.room-page .seats,.replay-stage {position:relative;isolation:isolate;--cast-time:2450ms;}
+.spell-canvas {position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;}
+.spell-head {display:inline-grid;place-items:center;position:relative;flex:none;isolation:isolate;}
+.cast-feedback {
+  position:absolute;z-index:2;pointer-events:none;display:grid;place-items:center;
+  width:100%;height:100%;color:#fff8cd;filter:drop-shadow(0 1px 2px #261331) drop-shadow(0 0 5px var(--spell));
+  animation:release-spell var(--cast-time) var(--elapsed) ease-out both;
+}
+.cast-feedback .icon {width:100%;height:100%;max-width:55px;max-height:55px;stroke-width:3.4;}
+.cast-feedback.failure {animation-name:broken-spell;}
+.spell-head.hurt>:is(.portrait,.avatar,.seat-star) {animation:impact var(--cast-time) var(--elapsed) linear both;}
+.spell-head.heal>:is(.portrait,.avatar,.seat-star) {animation:restore var(--cast-time) var(--elapsed) ease both;}
+.hp-down {animation:hp-break var(--cast-time) var(--elapsed) ease both;}
+.hp-up {animation:hp-fill var(--cast-time) var(--elapsed) ease both;}
+@keyframes release-spell {
+  0% {transform:translate(0,0) scale(.12);opacity:.1;}
+  11% {transform:translate(3%,-6%) scale(1.16);opacity:1;}
+  26%,59% {transform:translate(35%,-21%) scale(.93);opacity:1;}
+  88%,100% {transform:translate(35%,-38%) scale(.58);opacity:0;}
+}
+@keyframes broken-spell {
+  0% {transform:scale(.1);opacity:.3;}
+  12% {transform:translateY(-6%) scale(1.1);opacity:1;}
+  31% {transform:translate(25%,-13%) rotate(9deg) scale(.9);color:#fff8cd;opacity:1;}
+  41% {color:#ff7867;transform:rotate(-20deg) scale(1.13);opacity:1;}
+  52%,100% {color:#ff7867;transform:translateY(35%) rotate(-32deg) scale(.4);opacity:0;}
+}
+@keyframes impact {
+  0%,38%,56%,100% {transform:none;filter:none;}
+  40%,46% {transform:translateX(-3px);filter:brightness(1.55) drop-shadow(0 0 7px #ff624c);}
+  43%,49% {transform:translateX(3px);}
+  52% {transform:translateX(-1px);}
+}
+@keyframes restore {0%,30%,95%,100% {filter:none;} 44%,65% {filter:drop-shadow(0 0 8px #62ea98);}}
+@keyframes hp-break {
+  0%,38% {color:#f55b64;}
+  44%,59% {color:#ff7473;transform:translateY(-2px) scale(1.6);text-shadow:0 0 10px #ff6254;}
+  78% {transform:translateY(2px) scale(.4);opacity:.15;}
+  100% {transform:none;}
+}
+@keyframes hp-fill {0%,37% {opacity:.15;} 46%,67% {color:#65e1a8;transform:scale(1.45);text-shadow:0 0 10px #65e1a8;} 100% {transform:none;}}
+@media(prefers-reduced-motion:reduce) {
+  .spell-head.fresh *, .hp-up,.hp-down {animation:none!important;}
+  .cast-feedback {transform:translate(28%,-14%) scale(.8);}
+  .cast-feedback.failure {color:#ff735a;}
+  .hp-down {color:#bb655a;}
+  .hp-up {color:#298d63;}
+}
+
+.recent-chants {
+  --good:#9ee0c0;--bad:#ff9d9d;
+  display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;text-align:left;
+  padding:8px 10px;border:1px solid var(--line);background:var(--subtle);
+  border-radius:9px;margin:10px 0;line-height:1.35;
+}
+[data-scene="blood"] .recent-chants {--good:#ffd497;--bad:#ff8780;}
+[data-scene="day"] .recent-chants {--good:#15624f;--bad:#a3382c;}
+.recent-chants>div {display:flex;gap:8px;font-size:12px;font-weight:600;align-items:center;}
+.recent-chants .miss-call {color:var(--bad);}
+.recent-chants ol,.recent-chants li {display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:0;padding:0;list-style:none;}
+.recent-chants ol {gap:5px 7px;}
+.recent-chants li {font-size:11px;}
+.recent-chants li+li::before {content:"";height:14px;border-left:1px solid var(--line);margin:0 4px;}
+.recent-chants li strong {font-size:11px;white-space:nowrap;font-weight:600;margin-right:1px;}
+.chant-chip {
+  display:inline-flex;gap:1px;align-items:center;justify-content:center;
+  border-radius:5px;background:var(--paper-alt);min-width:20px;
+  font-size:13px;font-weight:700;color:var(--ink);padding:1px 4px;cursor:help;border:1px solid var(--line);
+}
+.chant-chip b {font:700 10px/1 sans-serif;}
+.chant-chip.miss-call {background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:color-mix(in srgb,var(--bad) 52%,transparent);}
+.chant-chip.miss-call b {font-size:14px;}
+[data-scene] .room-page .event.miss p {color:#ffaaa3;}
+[data-scene="day"] .room-page .event.miss p {color:#993b30;}
+[data-scene] .event.miss .event-dot {background:#e06056;}
+@media(max-width:740px) {
+  .recent-chants {gap:3px;margin:7px 0;padding:6px 8px;}
+  .recent-chants>div {font-size:10px;}
+  .recent-chants li,.recent-chants ol {gap:3px;}
+  .chant-chip {min-width:21px;padding:0 2px;}
+}

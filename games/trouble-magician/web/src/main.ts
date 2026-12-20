@@ -7,9 +7,13 @@ import "./board.css";
 import "./practice.css";
 import "./recap.css";
 import { bindSetup } from "./setup";
-import { Action, Game, Room, spells, difficulties, esc } from "./table";
-import { character, portrait, characterPage, setNames, mode, modeCards, moonEffect, setScene } from "./cast";
+import { Action, Game, Room, spells, difficulties, esc, hearts } from "./table";
+import { character, portrait, characterPage, setNames, mode, modeCards, setScene } from "./cast";
+import { recentTurns, recent, seatEffect } from "./chants";
+import { playSpellEffects } from "./spellFx";
+import { icon } from "./icons";
 import { index } from "./reading";
+import { downloadReplay, readReplay, ReplayFile, ReplayTable } from "./replay";
 import { bindKeep } from "./shelf";
 import { archive, bindArchive, sideEvents } from "./chronicle";
 import { resultPanel, sameTable } from "./results";
@@ -26,22 +30,6 @@ const difficultyOptions = (selected = "normal") =>
 const allBuiltinAi = (r: Room) =>
   r.seats.length > 0 &&
   r.seats.every((s) => s.kind === "ai" && s.driver === "builtin");
-const paths: Record<string, string> = {
-  dragon:
-    '<path d="M14 39 Q5 23 17 13 L18 24 31 10 30 22 44 17 37 28 Q48 38 37 47 L26 43 16 49 20 36Z"/><path d="m31 29 3-1M20 34l10 3"/>',
-  ghost:
-    '<path d="M15 43V27a15 15 0 0 1 30 0v20l-7-5-8 6-7-6-8 5Z"/><path d="M25 28v4m11-4v4m-10 7q5 4 9-1"/>',
-  moon: '<path d="M39 12a20 20 0 1 0 9 30A20 20 0 0 1 39 12Z"/><path d="m43 12 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>',
-  owl: '<path d="m15 14 13 6 16-6-1 16q5 20-14 22Q10 49 15 30Z"/><circle cx="23" cy="30" r="7"/><circle cx="37" cy="30" r="7"/><path d="m27 39 3 4 3-4m-11 8 2 4m12-4-2 4"/>',
-  bolt: '<path d="m34 7-19 27h13l-4 20 23-30H33Z"/>',
-  snow: '<path d="M30 9v42M12 19l36 22M12 41l36-22M24 13l6 5 6-5M24 47l6-5 6 5M13 25l8-1-1-8M47 35l-8 1 1 8M13 35l8 1-1 8M47 25l-8-1 1-8"/>',
-  fire: '<path d="M30 7c4 19 17 17 17 31a17 17 0 0 1-34 0c0-10 8-15 9-23 4 6 2 13 4 15 8-8 5-16 4-23Z"/><path d="M31 33c0 6-9 8-7 14s14 6 14-2c0-4-4-6-7-12Z"/>',
-  potion:
-    '<path d="M24 10h12v7h-2v11l10 14q6 11-7 11H23q-13 0-7-11l10-14V17h-2Z"/><path d="M19 38q10-5 22 0M26 17h8m-11 29 1-2m10 3 1-2"/>',
-};
-function icon(name: string, cls = "") {
-  return `<svg class="icon ${cls}" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.moon}</svg>`;
-}
 function tower() {
   return `<svg viewBox="0 0 560 570" class="tower-art" aria-hidden="true"><defs><linearGradient id="stone" x2="1" y2="1"><stop stop-color="#777baf"/><stop offset="1" stop-color="#282d59"/></linearGradient><linearGradient id="roof" x2="1" y2="1"><stop stop-color="#b9a9e4"/><stop offset="1" stop-color="#4b4883"/></linearGradient><radialGradient id="halo"><stop stop-color="#b4a0f1" stop-opacity=".23"/><stop offset="1" stop-color="#b4a0f1" stop-opacity="0"/></radialGradient><linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffe7ac"/><stop offset="1" stop-color="#c28a64"/></linearGradient></defs><circle cx="280" cy="265" r="248" fill="url(#halo)"/><g fill="none" stroke="#8b80bd" opacity=".3"><ellipse cx="280" cy="470" rx="210" ry="65"/><ellipse cx="280" cy="470" rx="175" ry="48"/><path d="m65 470 215-70 215 70-215 70Z"/><circle cx="280" cy="270" r="202" stroke-dasharray="2 13"/></g><path d="m163 442 115-42 121 42-116 53Z" fill="#171c38"/><path d="m170 423 110-35 110 35v26l-110 39-110-39Z" fill="#363955"/><path d="m170 423 110 39 110-39-110-36Z" fill="#656280"/><path d="M214 245h132v179q-66 40-132 0Z" fill="url(#stone)"/><path d="M280 246h66v178q-29 18-66 20Z" fill="#282d53" opacity=".7"/><path d="M205 246v-20l75-14 75 14v20q-74 35-150 0Z" fill="#66648c"/><path d="m193 225 87-136 87 136q-88 38-174 0Z" fill="url(#roof)"/><path d="m280 89 87 136q-45 22-87 22Z" fill="#514d80"/><path d="m280 89-10-24 10-19 10 19Z" fill="#dfc59c"/><g fill="url(#light)" stroke="#9283a8" stroke-width="4"><path d="M243 288v-15a10 10 0 0 1 20 0v18Z"/><path d="M306 291v-18a10 10 0 0 1 20 0v15Z"/><path d="M244 349v-15a10 10 0 0 1 20 0v18Z"/><path d="M305 351v-17a10 10 0 0 1 20 0v15Z"/></g><path d="M266 440v-47q14-25 28 0v47" fill="#121b34" stroke="#9b86a2" stroke-width="3"/><path d="m211 310 69 14 67-14m-135 65 68 14 66-14" fill="none" stroke="#a29bbf" stroke-opacity=".3" stroke-width="4"/><path d="m266 442-19 12 22 9-19 11 20 8" fill="none" stroke="#a299ad" stroke-width="7"/><g fill="#e4c696"><path d="m104 177 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z"/><path d="m419 267 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z"/><circle cx="161" cy="310" r="2"/><circle cx="381" cy="131" r="2"/><circle cx="401" cy="368" r="2"/></g><g transform="translate(96 370) rotate(-17)"><rect width="52" height="70" rx="9" fill="#3e385c" stroke="#b8a0c6"/><path d="m26 15 13 20-13 20-13-20Z" fill="none" stroke="#d5bad9"/><circle cx="26" cy="35" r="5" fill="#d5bad9"/></g><g transform="translate(408 166) rotate(18)"><rect width="45" height="62" rx="8" fill="#4b405d" stroke="#d6bca0"/><path d="m27 11-15 23h11l-4 17 17-24H25Z" fill="#d6bca0"/></g></svg>`;
 }
@@ -56,9 +44,11 @@ let room: Room | null = null,
   offline = false,
   modal = "",
   first = 0;
+let replay: ReplayTable | null = null;
+let replayTicket = 0;
+const studyRoom = () => replay?.room ?? room;
 let toastTimer: number;
-let feedback: { actor: number; success: boolean; changes: number[]; until: number } | null = null;
-let feedbackTimer: number;
+let freshCast: {number: number; at: number} | undefined;
 let lesson: Lesson | null = null;
 let lessonError = false;
 let review: Review | null = null;
@@ -81,19 +71,20 @@ async function openRecap(r:Room) {
   showChoices=false;
   render();
   try {
-    const result:Recap=await api(`/rooms/${r.code}/recap`);
-    if (reviewTicket!==t || modal!=="recap" || room?.code!==r.code) return;
-    if (result.seat!==room.seat || result.entries.at(-1)?.number!==room.review_sequence)
+    const result:Recap=await (replay ? replay.study("recap") : api(`/rooms/${r.code}/recap`));
+    if (reviewTicket!==t || modal!=="recap" || studyRoom()?.code!==r.code) return;
+    if (result.seat!==r.seat || result.entries.at(-1)?.number!==r.review_sequence)
       recapError=true;
     else recap=result;
   } catch {
-    if (reviewTicket!==t || modal!=="recap" || room?.code!==r.code) return;
+    if (reviewTicket!==t || modal!=="recap" || studyRoom()?.code!==r.code) return;
     recapError=true;
   }
   render();
 }
 
 async function loadReview(r:Room,number?:number,source:typeof reviewMode="normal") {
+  if (number) replay?.beforeDecision(number);
   modal="review";
   reviewMode=source;
   reviewNumber=number;
@@ -103,16 +94,16 @@ async function loadReview(r:Room,number?:number,source:typeof reviewMode="normal
   render();
   try {
     const path=number?`/review/${number}`:"/review";
-    const prior:Review=await api(`/rooms/${r.code}${path}`);
-    if (reviewTicket!==t || modal!=="review" || room?.code!==r.code) return;
-    if (prior.game.sequence+1!==(number??room.review_sequence) || prior.lesson.seat!==room.seat ||
-        prior.lesson.sequence!==prior.game.sequence || prior.game.turn!==room.seat) {
+    const prior:Review=await (replay ? replay.study("review",number) : api(`/rooms/${r.code}${path}`));
+    if (reviewTicket!==t || modal!=="review" || studyRoom()?.code!==r.code) return;
+    if (prior.game.sequence+1!==(number??r.review_sequence) || prior.lesson.seat!==r.seat ||
+        prior.lesson.sequence!==prior.game.sequence || prior.game.turn!==r.seat) {
       reviewError = true;
     } else {
       review=prior;
     }
   } catch {
-    if (reviewTicket!==t || modal!=="review" || room?.code!==r.code) return;
+    if (reviewTicket!==t || modal!=="review" || studyRoom()?.code!==r.code) return;
     reviewError=true;
   }
   render();
@@ -158,20 +149,7 @@ function acceptRoom(next: Room) {
   }
   if (home || !previous || previous.code !== next.code || !before || !g || !t ||
       g.sequence <= before.sequence || t.action.type !== "cast" || t.success === null) return;
-  const spell = spells[t.action.spell - 1];
-  const comparable = g.round === before.round && g.sequence === before.sequence + 1 && g.result?.reason !== "empty_hand";
-  const changes = g.players.map((p, i) => comparable ? p.hp - before.players[i].hp : 0);
-  feedback = { actor: t.player, success: t.success, changes, until: Date.now() + 2000 };
-  document.querySelector(".cast-feedback")?.remove();
-  const el = document.createElement("div");
-  el.className = `cast-feedback ${t.success ? "success" : "failure"}`;
-  el.setAttribute("role", "status");
-  const details = changes.map((n, i) => n ? `${esc(next.seats[i].name)} ${n > 0 ? "恢复" : "失去"} ${Math.abs(n)} 生命` : "").filter(Boolean).join(" · ");
-  el.innerHTML = `<div class="cast-sigil">${icon(spell.icon)}<b>${t.success ? "✓" : "×"}</b></div><div><small>座位 ${t.player + 1} · ${esc(next.seats[t.player].name)}</small><strong>${esc(spell.name)} · ${t.success ? "施法成功" : "施法失败"}</strong><p>${details || (t.success ? spell.short : "魔法反噬，回合结束")}</p></div>`;
-  document.body.append(el);
-  moonEffect(next, changes, t.success);
-  clearTimeout(feedbackTimer);
-  feedbackTimer = window.setTimeout(() => { el.remove(); feedback = null; }, 2000);
+  freshCast = {number:g.sequence, at:Date.now()};
 }
 function toast(message: string) {
   document.querySelector(".toast")?.remove();
@@ -196,8 +174,83 @@ async function api(path: string, body?: unknown, auth = true) {
   if (!res.ok) throw new Error(data.error || "请求失败");
   return data;
 }
+function clearStudy() {
+  reviewTicket++;
+  recap = null;
+  review = null;
+  showChoices = false;
+  reviewMode = "normal";
+  modal = "";
+}
+
+// A finished table and a file from the lobby enter the same read-only view.
+// Keep session, live room and hints intact, including on failed imports.
+const replayKey = "magician-replay";
+async function openReplay(getFile: () => Promise<ReplayFile>, seat?: number) {
+  const ticket = ++replayTicket;
+  const previous = replay;
+  previous?.pause();
+  try {
+    const file = await getFile();
+    if (ticket !== replayTicket) return;
+    const table = await ReplayTable.load(file, body => api("/replays", body, false),
+      seat, seat !== undefined ? previous ?? undefined : undefined);
+    if (ticket !== replayTicket) return;
+    clearStudy();
+    replay = table;
+    try {
+      sessionStorage.setItem(replayKey, JSON.stringify({file, seat: table.seat, home}));
+      history.replaceState(null,"","#replay");
+    } catch { /* Storage is optional for a one-off review. */ }
+    render();
+    if (seat === undefined) window.scrollTo(0,0);
+  } catch (err) {
+    if (ticket !== replayTicket) return;
+    if (!replay) forgetReplay();
+    render();
+    toast((err as Error).message);
+  }
+}
+function forgetReplay() {
+  try {
+    sessionStorage.removeItem(replayKey);
+    if (location.hash === "#replay") history.replaceState(null,"",location.pathname+location.search);
+  } catch {}
+}
+function bindReplay() {
+  const file = document.querySelector<HTMLInputElement>("#replay-file")!;
+  file.onchange = () => {
+    const chosen = file.files?.[0];
+    if (chosen) void openReplay(() => readReplay(chosen));
+  };
+  document.querySelectorAll<HTMLButtonElement>("[data-import-replay]").forEach(button =>
+    button.onclick = () => { replay?.pause(); file.click(); });
+  const fromRoom = (): Promise<ReplayFile> => api(`/rooms/${room!.code}/replay`);
+  document.querySelector<HTMLButtonElement>("[data-open-replay]")?.addEventListener("click", () => {
+    void openReplay(fromRoom);
+  });
+  document.querySelector<HTMLButtonElement>("[data-export-replay]")?.addEventListener("click", async () => {
+    try {
+      downloadReplay(replay?.file ?? await fromRoom());
+      toast("回放已生成。分享文件后，对方也能翻看所有人的牌。");
+    } catch (err) { toast((err as Error).message); }
+  });
+  document.querySelector<HTMLButtonElement>("[data-exit-replay]")?.addEventListener("click", () => {
+    replayTicket++;
+    replay?.pause();
+    replay = null;
+    clearStudy();
+    forgetReplay();
+    render();
+    if (!home) document.querySelector(".result-panel")?.scrollIntoView({block:"nearest"});
+    else window.scrollTo(0,0);
+  });
+  replay?.bind(render, seat => void openReplay(async () => replay!.file, seat),
+    (n, quiz) => void loadReview(replay!.room, n, quiz ? "quiz" : "normal"), !!modal);
+}
 function remember(s: { code: string; token: string }) {
-  feedback = null;
+  replayTicket++;
+  freshCast = undefined;
   lessonTicket++;
   reviewTicket++;
   recap=null;
@@ -210,7 +263,6 @@ function remember(s: { code: string; token: string }) {
   sessionStorage.removeItem(hintsKey);
   offline = false;
   first = 0;
-  document.querySelector(".cast-feedback")?.remove();
   session = s;
   sessionStorage.setItem("magician-session", JSON.stringify(s));
   window.scrollTo(0, 0);
@@ -218,25 +270,25 @@ function remember(s: { code: string; token: string }) {
   room = null;
 }
 async function refresh() {
-  if (!session || home) return;
+  if (!session || home || replay) return;
   const auth = session;
   try {
     const next = await api(`/rooms/${auth.code}/state`);
-    if (session !== auth || home) return;
+    if (session !== auth || home || replay) return;
     if (!room || next.revision > room.revision || offline) {
       acceptRoom(next);
       offline = false;
       if (!modal) render();
     }
   } catch (e) {
-    if (session === auth && !offline && !home) {
+    if (session === auth && !offline && !home && !replay) {
       offline = true;
       if (!modal) render();
     }
   }
 }
 async function mutate(path: string, body: unknown) {
-  if (busy || !session) return;
+  if (busy || !session || replay) return;
   busy = true;
   render();
   try {
@@ -304,27 +356,32 @@ async function quickAiGame(scene = "stars") {
   }
 }
 function header() {
+  if (replay) return `<header class="replay-head">
+    <button class="text-btn" data-exit-replay>← ${home ? "返回大厅" : "返回终局"}</button>
+    <nav><button class="text-btn" data-import-replay>导入回放</button>
+    <button class="text-btn" data-export-replay>导出回放 ↓</button></nav>
+  </header>`;
   return `<header><a href="#" class="brand" data-home><span class="brand-mark">✧</span><span>出包魔法师<small>ABRACA… WHAT?</small></span></a><nav><span class="nav-label">${home ? "星塔之夜" : {day:"白昼课堂", blood:"血月之夜", stars:"星塔之夜"}[mode(room)]} <i>·</i> 在线桌游</span><button class="text-btn" data-modal="rules">玩法指南 <span>↗</span></button>${session ? '<button class="text-btn" data-resume>我的房间</button>' : ""}</nav></header>`;
 }
 function landing() {
-  return `<main class="landing"><section class="hero"><div class="hero-copy"><div class="eyebrow"><span></span> 欢迎来到不太靠谱的魔法世界</div><h1>咒语已就位。<br>出包，<em>也没关系。</em></h1><p class="intro">你看得见所有人的魔法，唯独看不见自己的。<br>相信推理，或是相信一点点运气——<br>下一位登上星塔的魔法师，会是你吗？</p><div class="hero-actions"><button class="primary" data-modal="create">✧ &nbsp; 创建房间 <span>→</span></button><button class="secondary" data-quick-ai>✦ &nbsp; 和 AI 开一局</button><button class="secondary" data-modal="join">加入好友房间</button></div>${modeCards()}<div class="hero-meta"><span>♧ &nbsp;2–5 人对战</span><span>◷ &nbsp;约 20–30 分钟</span><a class="mentor-exercises" href="./lessons.html">✧ 弦钥的课间题 ↗</a></div></div><div class="hero-visual"><div class="orbit-label">THE TOWER AWAITS</div>${tower()}<div class="art-caption"><span class="tiny-star">✧</span> 每一次出包，都离大魔法师更近一步 <span class="tiny-star">✧</span></div></div></section><section class="roster" aria-label="认识魔法师">${Object.entries(difficulties).map(([key, title]) => `<button class="roster-person" data-profile="${key}">${portrait(key,"",false)}<span><small>${title}</small><strong>${character(key).name}</strong><em>${character(key).role}</em></span><i>↗</i></button>`).join("")}</section><section class="features"><div><span class="feature-num">01</span><h3>朋友，来一场魔法乱斗</h3><p>创建专属房间，分享房间码。<br>让远方的朋友，也坐在同一张桌边。</p></div><div><span class="feature-num">02</span><h3>猜不到？那就大胆一点</h3><p>观察对手、数数魔法石。<br>推理与运气，让每一回合都有惊喜。</p></div><div><span class="feature-num">03</span><h3>和魔法师们切磋一下</h3><p>选择不同难度的内置魔法师。<br>也可接入自己的 AI，或旁观全 AI 对战。</p></div></section><section class="grimoire"><div class="section-heading"><div><span class="eyebrow">THE LITTLE GRIMOIRE</span><h2>八种魔法，一点小小的混乱。</h2></div><button class="text-btn" data-modal="rules">翻开魔法手册 →</button></div><div class="spell-gallery">${spells.map((s, i) => `<button class="gallery-card" style="--spell:${s.color}" data-spell="${i}"><span class="spell-number">0${i + 1}</span>${icon(s.icon)}<strong>${s.name}</strong><small>${s.short} · 共 ${i + 1} 块</small></button>`).join("")}</div></section></main>`;
+  return `<main class="landing"><section class="hero"><div class="hero-copy"><div class="eyebrow"><span></span> 欢迎来到不太靠谱的魔法世界</div><h1>咒语已就位。<br>出包，<em>也没关系。</em></h1><p class="intro">你看得见所有人的魔法，唯独看不见自己的。<br>相信推理，或是相信一点点运气——<br>下一位登上星塔的魔法师，会是你吗？</p><div class="hero-actions"><button class="primary" data-modal="create">✧ &nbsp; 创建房间 <span>→</span></button><button class="secondary" data-quick-ai>✦ &nbsp; 和 AI 开一局</button><button class="secondary" data-modal="join">加入好友房间</button></div>${modeCards()}<div class="hero-meta"><span>♧ &nbsp;2–5 人对战</span><span>◷ &nbsp;约 20–30 分钟</span><button class="import-match" data-import-replay>↥ 导入回放</button><a class="mentor-exercises" href="./lessons.html">✧ 弦钥的课间题 ↗</a></div></div><div class="hero-visual"><div class="orbit-label">THE TOWER AWAITS</div>${tower()}<div class="art-caption"><span class="tiny-star">✧</span> 每一次出包，都离大魔法师更近一步 <span class="tiny-star">✧</span></div></div></section><section class="roster" aria-label="认识魔法师">${Object.entries(difficulties).map(([key, title]) => `<button class="roster-person" data-profile="${key}">${portrait(key,"",false)}<span><small>${title}</small><strong>${character(key).name}</strong><em>${character(key).role}</em></span><i>↗</i></button>`).join("")}</section><section class="features"><div><span class="feature-num">01</span><h3>朋友，来一场魔法乱斗</h3><p>创建专属房间，分享房间码。<br>让远方的朋友，也坐在同一张桌边。</p></div><div><span class="feature-num">02</span><h3>猜不到？那就大胆一点</h3><p>观察对手、数数魔法石。<br>推理与运气，让每一回合都有惊喜。</p></div><div><span class="feature-num">03</span><h3>和魔法师们切磋一下</h3><p>选择不同难度的内置魔法师。<br>也可接入自己的 AI，或旁观全 AI 对战。</p></div></section><section class="grimoire"><div class="section-heading"><div><span class="eyebrow">THE LITTLE GRIMOIRE</span><h2>八种魔法，一点小小的混乱。</h2></div><button class="text-btn" data-modal="rules">翻开魔法手册 →</button></div><div class="spell-gallery">${spells.map((s, i) => `<button class="gallery-card" style="--spell:${s.color}" data-spell="${i}"><span class="spell-number">0${i + 1}</span>${icon(s.icon)}<strong>${s.name}</strong><small>${s.short} · 共 ${i + 1} 块</small></button>`).join("")}</div></section></main>`;
 }
-function seatCard(r: Room, i: number) {
+function seatCard(r: Room, i: number, last?: ReturnType<typeof recentTurns>["last"]) {
+  const fx = seatEffect(r, i, last, freshCast);
   const s = r.seats[i],
     p = r.game?.players[i],
     active =
       r.game?.turn === i && ["playing", "choose_secret"].includes(r.game.phase);
-  const fx = feedback && feedback.until > Date.now() ? feedback : null;
-  const delta = fx?.changes[i] || 0;
-  return `<article data-seat="${i}" class="seat-card ${fx?.actor === i ? (fx.success ? "casting-success" : "casting-failure") : ""} ${delta < 0 ? "hit" : delta > 0 ? "healed" : ""} ${active ? "active" : ""} ${r.seat === i ? "self" : ""}">${delta ? `<span class="health-float">${delta > 0 ? "+" : ""}${delta} ♥</span>` : ""}<div class="seat-top">${s.kind === "ai" ? portrait(s.difficulty, "seat-portrait") : `<span class="avatar av${i}">${["☾", "✧", "❋", "♜", "❖"][i]}</span>`}<div><strong>${esc(s.name)}</strong><small>座位 ${i + 1} · ${s.kind === "ai" ? "AI · " + (difficulties[s.difficulty || "normal"] || "标准") : r.seat === i ? "你" : s.occupied ? "魔法师" : "空席"}</small></div>${p ? `<span class="score">${p.score}<small> / 8 分</small></span>` : `<span class="ready ${s.ready ? "yes" : ""}">${s.ready ? "已就位" : s.kind === "ai" ? "待接入" : "待加入"}</span>`}</div>${p ? `<div class="hp" aria-label="${p.hp} 点生命">${Array.from({ length: 6 }, (_, j) => `<span class="${j < p.hp ? "alive" : ""}">♥</span>`).join("")}<small>${p.hp}/6</small></div><div class="hand" aria-label="${p.hand ? "可见手牌" : "未亮出的手牌"}">${p.hand ? p.hand.map((n) => `<div class="mini-stone" style="--spell:${spells[n - 1].color}" title="${spells[n - 1].name}">${icon(spells[n - 1].icon)}<b>${n}</b></div>`).join("") : Array.from({ length: p.hand_count }, () => '<div class="mini-stone back">✧</div>').join("")}</div><div class="secret-note">${r.learning && p.hand ? "明牌 " + p.hand_count + " 块　·　" : ""}秘密石 ${p.secret_count} ${p.secrets?.length ? `<span>仅你可见：${p.secrets.map((n) => `${n}·${spells[n - 1].name}`).join("、")}</span>` : ""}</div>` : `<div class="seat-placeholder">${s.kind === "ai" ? s.driver === "builtin" ? character(s.difficulty).role : "由外部客户端控制" : "一位魔法师即将到来"}</div>`}${!p && s.kind === "ai" && r.is_host ? `<label class="difficulty-label">AI 难度<select data-ai-difficulty="${i}" ${busy ? "disabled" : ""}>${difficultyOptions(s.difficulty || "normal")}</select></label>` : ""}</article>`;
+  return `<article data-seat="${i}" class="seat-card ${active ? "active" : ""} ${r.seat === i ? "self" : ""}"><div class="seat-top">${fx.face(s.kind === "ai" ? portrait(s.difficulty, "seat-portrait") : `<span class="avatar av${i}">${["☾", "✧", "❋", "♜", "❖"][i]}</span>`)}<div><strong>${esc(s.name)}</strong><small>座位 ${i + 1} · ${s.kind === "ai" ? "AI · " + (difficulties[s.difficulty || "normal"] || "标准") : r.seat === i ? "你" : s.occupied ? "魔法师" : "空席"}</small></div>${p ? `<span class="score">${p.score}<small> / 8 分</small></span>` : `<span class="ready ${s.ready ? "yes" : ""}">${s.ready ? "已就位" : s.kind === "ai" ? "待接入" : "待加入"}</span>`}</div>${p ? `${hearts(p.hp, fx.delta, fx.elapsed)}<div class="hand" aria-label="${p.hand ? "可见手牌" : "未亮出的手牌"}">${p.hand ? p.hand.map((n) => `<div class="mini-stone" style="--spell:${spells[n - 1].color}" title="${spells[n - 1].name}">${icon(spells[n - 1].icon)}<b>${n}</b></div>`).join("") : Array.from({ length: p.hand_count }, () => '<div class="mini-stone back">✧</div>').join("")}</div><div class="secret-note">${r.learning && p.hand ? "明牌 " + p.hand_count + " 块　·　" : ""}秘密石 ${p.secret_count} ${p.secrets?.length ? `<span>仅你可见：${p.secrets.map((n) => `${n}·${spells[n - 1].name}`).join("、")}</span>` : ""}</div>` : `<div class="seat-placeholder">${s.kind === "ai" ? s.driver === "builtin" ? character(s.difficulty).role : "由外部客户端控制" : "一位魔法师即将到来"}</div>`}${!p && s.kind === "ai" && r.is_host ? `<label class="difficulty-label">AI 难度<select data-ai-difficulty="${i}" ${busy ? "disabled" : ""}>${difficultyOptions(s.difficulty || "normal")}</select></label>` : ""}</article>`;
 }
 function roomView(r: Room) {
   const g = r.game;
+  const calls = g && recentTurns(g,r.seat);
   const acting = g && r.seat === g.turn && g.phase === "playing";
   const scene = mode(r);
   const subtitle = scene === "day" ? "☀　学习模式　/　白昼课堂" :
     scene === "blood" ? "☾　血月降临　/　BLOOD MOON" : g ? "THE SPELLBOUND TABLE" : "GATHER YOUR MAGICIANS";
-  return `<main class="room-page"><div class="room-heading"><div><div class="eyebrow">${subtitle}</div><h1>${esc(r.name)} <span class="pill">${g ? "第 " + g.round + " 轮" : "准备大厅"}</span></h1></div><div class="room-tools">${g ? playbackButtons(r, g) : ""}<button class="secondary compact" data-copy>房间码 <b>${r.code}</b> ▢</button><button class="text-btn" data-home>返回大厅</button></div></div>${offline ? '<div class="connection-warning">连接中断，正在重连。房间进度已保存。</div>' : ""}<div class="table-layout"><section class="play-area"><div class="seats seats-${r.seats.length}">${r.seats.map((_, i) => seatCard(r, i)).join("")}</div><div class="game-content">${!g ? `<div class="waiting-panel">${r.learning ? portrait("guide","lobby-portrait") : scene === "blood" ? portrait("expert","lobby-portrait") : '<span class="large-star">✧</span>'}<h2>${r.learning ? "白昼练习桌" : scene === "blood" ? "血月升起，准备迎战。" : "好戏，就差大家入座。"}</h2><p>${r.learning ? (allBuiltinAi(r) ? "开局时 AI 会暂停。点下一步，看导师如何从当前席位出招。" : r.seat === null ? (r.seats.some(s => s.kind === "human") ? "真人参赛者可看提示，房主只看公共信息。" : "导师会跟随当前行动席位。") : "弦钥会在一旁给你读牌提示。") : scene === "blood" ? "所有 AI 都选择了血月。" : r.seats.some(s => s.kind === "human" && !s.occupied) ? "分享房间码，邀请好友加入。" : "魔法师已经入座。"} ${r.seats.some((s) => s.kind === "ai") ? (allBuiltinAi(r) ? "全内置 AI 对局：开局后观战者可看到所有 AI 的手牌。" : r.seats.some(s => s.kind === "ai" && s.driver === "external") ? "外部 AI 需由客户端连接。" : "内置 AI 已自动就绪。") : ""}</p>${r.is_host ? `<label class="first-player">起始玩家（按标准规则选择最年长者）<select id="first">${r.seats.map((s, i) => `<option value="${i}" ${first === i ? "selected" : ""}>座位 ${i + 1} · ${esc(s.name)}</option>`).join("")}</select></label><button class="primary" data-start ${busy || r.seats.some((s) => !s.ready) ? "disabled" : ""}>✧ &nbsp; 开始魔法对决 →</button>${r.seats.some((s) => s.kind === "ai" && s.driver === "external") ? '<button class="secondary" data-agents>查看 AI 接口凭证</button>' : ""}` : '<p class="muted">等待房主开始对局…</p>'}</div>` : gameTable(r, g, !!acting)}</div></section><aside class="side-panel"><div class="panel-title">${g ? "星塔记事" : "对局备忘"} <span>✧</span></div>${
+  return `<main class="room-page"><div class="room-heading"><div><div class="eyebrow">${subtitle}</div><h1>${esc(r.name)} <span class="pill">${g ? "第 " + g.round + " 轮" : "准备大厅"}</span></h1></div><div class="room-tools">${g ? playbackButtons(r, g) : ""}<button class="secondary compact" data-copy>房间码 <b>${r.code}</b> ▢</button><button class="text-btn" data-home>返回大厅</button></div></div>${offline ? '<div class="connection-warning">连接中断，正在重连。房间进度已保存。</div>' : ""}<div class="table-layout"><section class="play-area"><div class="seats seats-${r.seats.length}">${r.seats.map((_, i) => seatCard(r, i, calls?.last)).join("")}</div><div class="game-content">${!g ? `<div class="waiting-panel">${r.learning ? portrait("guide","lobby-portrait") : scene === "blood" ? portrait("expert","lobby-portrait") : '<span class="large-star">✧</span>'}<h2>${r.learning ? "白昼练习桌" : scene === "blood" ? "血月升起，准备迎战。" : "好戏，就差大家入座。"}</h2><p>${r.learning ? (allBuiltinAi(r) ? "开局时 AI 会暂停。点下一步，看导师如何从当前席位出招。" : r.seat === null ? (r.seats.some(s => s.kind === "human") ? "真人参赛者可看提示，房主只看公共信息。" : "导师会跟随当前行动席位。") : "弦钥会在一旁给你读牌提示。") : scene === "blood" ? "所有 AI 都选择了血月。" : r.seats.some(s => s.kind === "human" && !s.occupied) ? "分享房间码，邀请好友加入。" : "魔法师已经入座。"} ${r.seats.some((s) => s.kind === "ai") ? (allBuiltinAi(r) ? "全内置 AI 对局：开局后观战者可看到所有 AI 的手牌。" : r.seats.some(s => s.kind === "ai" && s.driver === "external") ? "外部 AI 需由客户端连接。" : "内置 AI 已自动就绪。") : ""}</p>${r.is_host ? `<label class="first-player">起始玩家（按标准规则选择最年长者）<select id="first">${r.seats.map((s, i) => `<option value="${i}" ${first === i ? "selected" : ""}>座位 ${i + 1} · ${esc(s.name)}</option>`).join("")}</select></label><button class="primary" data-start ${busy || r.seats.some((s) => !s.ready) ? "disabled" : ""}>✧ &nbsp; 开始魔法对决 →</button>${r.seats.some((s) => s.kind === "ai" && s.driver === "external") ? '<button class="secondary" data-agents>查看 AI 接口凭证</button>' : ""}` : '<p class="muted">等待房主开始对局…</p>'}</div>` : gameTable(r, g, !!acting, recent(calls!.others))}</div></section><aside class="side-panel"><div class="panel-title">${g ? "星塔记事" : "对局备忘"} <span>✧</span></div>${
     g
       ? sideEvents(r,g)
       : '<div class="lobby-notes"><b>看不见，才有趣。</b><p>每人 5 块魔法石，只有其他人能看到。请不要用屏幕分享暴露朋友的手牌。</p><b>累计 8 分，争夺塔顶。</b><p>击杀或清空手牌得 3 分，其他存活者得 1 分。秘密石还会带来额外奖励。</p><b>旁观也有边界。</b><p>普通对局的旁观房主仅能看到公共信息；全内置 AI 对局会展示所有 AI 手牌，方便观战。</p></div>'
@@ -361,7 +418,7 @@ function secretChoice(g: Game) {
   </div>`;
 }
 
-function gameTable(r: Room, g: Game, acting: boolean) {
+function gameTable(r: Room, g: Game, acting: boolean, chant: string) {
   const advice = r.learning && !g.result ? currentLesson() : null;
   const pending=!!(r.learning && !g.result && showHints && r.lesson_seat!=null && !advice && !lessonError);
   const stop = advice?.action?.type === "stop";
@@ -388,12 +445,13 @@ function gameTable(r: Room, g: Game, acting: boolean) {
     <button class="secondary ${stop ? "recommended" : ""}" data-stop ${!canStop || busy ? "disabled" : ""}>
       ${stop ? "★ 导师推荐 · " : ""}${g.deck_count ? "收手并补牌" : "收手"} →
     </button></div>` : "";
-  return `${resultPanel(r, g,busy)}<div class="board-panel">
+  return `${resultPanel(r, g, busy, chant)}<div class="board-panel">
     <div class="board-title">
       <div><span class="eyebrow">${r.learning ? "THE STUDY TABLE" : blood ? "THE CRIMSON CIRCLE" : "THE COMMON KNOWLEDGE"}</span><h2>${title}</h2></div>
       <span class="board-counts"><span class="muted">牌堆 ${g.deck_count} &nbsp;·&nbsp; 秘密石 ${g.secret_slots.length}</span>
         <button class="see-history" data-modal="history" aria-label="打开星塔记事">记事 ↗</button></span>
     </div>
+    ${g.result ? "" : chant}
     ${coachPanel(r,g,advice,showHints,lessonError)}
     ${turnBanner(r,g,acting)}
     ${g.phase === "choose_secret" && r.seat === g.turn ? secretChoice(g) : ""}
@@ -402,6 +460,7 @@ function gameTable(r: Room, g: Game, acting: boolean) {
   </div>`;
 }
 function dialog() {
+  const room = studyRoom();
   if (!modal) return "";
   let content = "";
   const notebook = modal === "notes" || modal === "review" || modal==="recap";
@@ -409,7 +468,7 @@ function dialog() {
     recapError?'<h2>没能集齐小笺</h2><button class="notes-link" data-modal="recap">再找找 ↻</button>':
     '<h2>让我把你念过的几声圈出来……</h2>';
   else if (modal === "review" && room) content = (reviewMode!=="normal"?returnToRecap:"")+
-    (review ? reviewMode==="quiz"?quizPage(review):reviewPage(room,review,room.game,typeof reviewMode==="number"?reviewMode:undefined) :
+    (review ? reviewMode==="quiz"?quizPage(review):reviewPage(room,review,replay?.endOfRound(review.game.round) ?? room.game,typeof reviewMode==="number"?reviewMode:undefined) :
     reviewError ? '<h2>没翻到这一页</h2><button class="notes-link" data-retry-review>再找找 ↻</button>' :
     '<p role="status">等等，我把石头摆回你出招前的样子……</p>');
   else if (modal === "notes" && room?.game && lesson) content = notesPage(room,room.game,lesson,true);
@@ -432,20 +491,31 @@ function dialog() {
     content = `<div class="spell-detail" style="--spell:${s.color}">${icon(s.icon)}<div class="eyebrow">SPELL 0${i + 1} · ${i + 1} STONES</div><h2>${s.name}</h2><p>${s.desc}</p><button class="primary" data-modal="create">去试试这道咒语 →</button></div>`;
   } else if (modal === "agents")
     content = `<div class="eyebrow">BRING YOUR OWN INTELLIGENCE</div><h2>为你的 AI 开放的座位。</h2><p>凭证可控制对应 AI 席位。每个客户端先读取 difficulty，以该难度发送 ready 确认，再轮询 state 并提交 actions。请妥善保存，不要分享给对手。</p><pre id="agent-output">正在读取接口凭证…</pre><p class="form-hint">完整协议见项目 docs/API.md；内置 AI 自动运行；这些凭证仅用于外部接入或调试。</p>`;
+  if (notebook && replay) content = replay.warning() + content;
   return `<div class="modal-backdrop"><section class="modal ${modal === "rules" || modal === "license" || modal==="history" || notebook ? "wide" : ""} ${modal.startsWith("profile:") ? "profile-modal" : notebook ? "notes-modal" : ""}" role="dialog" aria-modal="true" aria-label="${modal==="history"?"星塔记事":modal === "rules" ? "玩法指南" : modal === "license" ? "开源许可" : modal === "recap" ? "弦钥的课后小笺" : modal === "review" ? "回看我的出招" : modal === "notes" ? "推演笔记" : modal.startsWith("profile:") ? "角色介绍" : "房间设置"}" tabindex="-1"><button class="close" aria-label="关闭" data-close>×</button>${content}</section></div>`;
 }
 function render() {
   const focused = document.activeElement as HTMLInputElement | null;
   const id = focused?.id;
-  setScene(home ? null : room);
-  app.innerHTML = `${header()}${home ? landing() : room ? roomView(room) : '<main class="loading">✧<p>正在为你点亮魔法阵…</p><button class="secondary" data-home>返回大厅</button></main>'}<footer><span>✧ &nbsp; 出包魔法师 · ${home ? "星塔之夜" : {stars:"星塔之夜", day:"白昼课堂", blood:"血月之夜"}[mode(room)]}</span><span>v${version} · 非官方同人实现 · 标准规则</span><button class="license-link" data-modal="license" title="查看 MIT 许可">© 2026 orangebird · MIT</button><button class="text-btn" data-modal="rules">让魔法发生。</button></footer>${dialog()}`;
+  const history = document.querySelector<HTMLElement>(".event-list");
+  const past = (history?.scrollTop ?? 0) > 4 ? history : null;
+  const pastTop = past?.scrollTop ?? 0, pastHeight = past?.scrollHeight ?? 0;
+  setScene(replay?.room ?? (home ? null : room));
+  if (modal) replay?.pause();
+  app.innerHTML = `${header()}${replay ? replay.html() : home ? landing() : room ? roomView(room) : '<main class="loading">✧<p>正在为你点亮魔法阵…</p><button class="secondary" data-home>返回大厅</button></main>'}<footer><span>✧ &nbsp; 出包魔法师 · ${replay ? "白昼复盘" : home ? "星塔之夜" : {stars:"星塔之夜", day:"白昼课堂", blood:"血月之夜"}[mode(room)]}</span><span>v${version} · 非官方同人实现 · 标准规则</span><button class="license-link" data-modal="license" title="查看 MIT 许可">© 2026 orangebird · MIT</button><button class="text-btn" data-modal="rules">让魔法发生。</button></footer><input type="file" id="replay-file" aria-label="导入整局回放" accept=".json,application/json" hidden>${dialog()}`;
+  if (past) {
+    const log = document.querySelector<HTMLElement>(".event-list");
+    if (log) log.scrollTop = pastTop + log.scrollHeight - pastHeight;
+  }
   if (modal) {
     document.querySelector<HTMLElement>(".modal")?.focus();
     if (id) document.getElementById(id)?.focus();
   }
   bind();
+  if (!modal) playSpellEffects();
 }
 function openModal(which: string) {
+  const room = studyRoom();
   modal = which;
   if (which==="recap" && room?.review_sequence) {
     void openRecap(room);
@@ -474,6 +544,8 @@ function openModal(which: string) {
       .catch((e) => toast(e.message));
 }
 function bind() {
+  bindReplay();
+  const room = studyRoom();
   if (modal==="history" && room?.game) bindArchive(room,room.game);
   const wireNotes = (r:Room,g:Game,l:Lesson,trail=g.events,attempt?:number)=>{
     bindNotes(r,g,l,attempt);
@@ -485,7 +557,8 @@ function bind() {
         void loadReview(r,previous,from);
       });
     }
-    bindKeep(g,l,trail,()=>api(`/rooms/${r.code}/observations/${g.sequence+1}`));
+    bindKeep(g,l,trail,async()=> replay ? replay.observations(g.sequence) :
+      api(`/rooms/${r.code}/observations/${g.sequence+1}`));
   };
   if (modal==="notes" && room?.game && lesson) wireNotes(room,room.game,lesson);
   if (modal==="recap" && room && recap) {
@@ -725,7 +798,15 @@ document.addEventListener("keydown", (e) => {
   }
 });
 render();
-if (new URLSearchParams(location.search).has("room") && !session)
+if (location.hash === "#replay") {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(replayKey) || "null");
+    if (saved?.file) {
+      home = !session || saved.home === true;
+      void openReplay(async () => saved.file, saved.seat);
+    } else forgetReplay();
+  } catch { forgetReplay(); }
+} else if (new URLSearchParams(location.search).has("room") && !session)
   openModal("join");
 async function poll() {
   await refresh();

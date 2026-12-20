@@ -1,4 +1,4 @@
-# 出包魔法师 v2.0.1 · 2026-12-20
+# 出包魔法师 v2.1.0 · 2026-12-21
 
 [怎么玩](MENTOR.md) · [两手实战、对照实验和复现步骤](MENTOR-DEVELOPMENT.md)
 
@@ -6,7 +6,19 @@
 
 普通对局、血月和课堂分别检查场景切换与实际图片解码。发布包从独立目录构建，核对压缩包、内置的八张 WebP、版本号和服务状态。验证命令见下方。研究工具和早期试玩包的历史结果一并保留，正式玩家包只需启动服务端。
 
-## 确认范围
+## v2.1.0 整局回放
+
+Linux x86_64 和 Windows x64 各通过 86 项工作区测试。Windows 程序用 Wine 10 运行，未在原生 Windows 桌面测试双击启动。每个平台还验证了 16 种人数与内置 AI 难度组合。模型和插画的三个压缩包与 v2.0.1 内容相同。
+
+两个平台都用上一版建立了四间普通房、四间学习房和一间未开局的房间。复制到 v2.1.0 后，已有局面和学习笔记能重新打开，开局前的旧房间也能开始记录整场。
+
+另用 Linux 和 Windows 分别导出一局四人回放，交换平台导入。两局共 428 手，每一帧的牌面、行动和结算结果都相同。抽查的导师推荐相同，个别浮点估计末位略有差异。
+
+- `tests/replays.py` 检查 2～5 人房间、旁观与参赛权限、完整行动、重启恢复、损坏文件拒绝，以及与原学习桌笔记的一致性。
+- `tests/replay_ui.cjs` 通过真实浏览器下载再导入回放，检查视角切换、课后小笺、逐手重做、加速播放和返回原房间。桌面施法检查覆盖来源、实际受击座位、咏唱顺序及减少动态效果。
+- `tests/release_resources.py` 从独立空目录校验三个资源包，检查损坏与本地修改的处理。
+
+## v2.0.1 及此前的验证记录
 
 - 在 Linux x86_64 上运行 release 程序。Windows x64 使用 GNU 目标交叉编译，在 Wine 10 下运行程序、单元测试和临时解压测试。没有在原生 Windows 桌面试过双击启动与浏览器联动。
 - Linux 玩家包和 Windows 玩家包只带服务端一个游戏程序。解压后分别验证 2 至 5 人的四档内置 AI，共 16 种组合，每种都由相应难度实际走出第一手。还检查了两个网页入口、按需加载的课间题、导师推演、复盘、导出、单步演示和重启恢复。Windows 使用 Wine 运行服务端。
@@ -37,6 +49,9 @@ cargo build --release --locked -p magician-ai --example lesson_cases --example l
 python3 tools/build_lessons.py --check
 MAGICIAN_LESSON_VIEW=target/release/examples/lesson_view python3 tests/learning.py
 node tests/learning_ui.cjs
+python3 tests/replays.py
+node tests/replay_ui.cjs
+python3 tests/release_resources.py releases/v2.1.0
 target/release/examples/lesson_cases --edges | node tests/mentor_voice.cjs
 python3 tests/mentor_reveal.py --plans | node tests/mentor_voice.cjs
 python3 tests/mentor_replies.py | node tests/mentor_voice.cjs
@@ -45,8 +60,8 @@ python3 tests/mentor_replies.py | node tests/mentor_voice.cjs
 先按[打包说明](../releases/README.md)生成对应平台的归档，再验证解压后的游戏。在相应的原生系统上无需另指定运行器。Linux 上复核 Windows 版本时，给第二条命令加 `--runner` 和 Wine 运行器的路径。
 
 ```sh
-python3 tests/mentor_preview.py releases/v2.0.1/trouble-magician-v2.0.1-linux-x86_64.tar.gz
-python3 tests/mentor_preview.py releases/v2.0.1/trouble-magician-v2.0.1-windows-x86_64.zip
+python3 tests/mentor_preview.py releases/v2.1.0/trouble-magician-v2.1.0-linux-x86_64.tar.gz
+python3 tests/mentor_preview.py releases/v2.1.0/trouble-magician-v2.1.0-windows-x86_64.zip
 ```
 
 完整的集成回归还需在 `MAGICIAN_BASELINE_DIR` 指定旧专家所在的可执行程序目录，里面有同平台的 `magician-ai` 与 `magician-server`。所有测试都应使用临时数据目录。

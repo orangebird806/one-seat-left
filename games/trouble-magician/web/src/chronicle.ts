@@ -30,7 +30,7 @@ function word(r:Room,e:Entry) {
 
 export function sideEvents(r:Room,g:Game) {
   return `<div class="event-list">${numbered(g).map(({e,number})=>
-    `<div class="event"><span class="event-dot"></span><p><small>第 ${e.round} 轮${number?`　·　第 ${number} 手`:""}</small>${word(r,e)}</p></div>`).join("")}</div>`;
+    `<div class="event ${e.kind==="miscast"?"miss":""}"><span class="event-dot"></span><p><small>第 ${e.round} 轮${number?`　·　第 ${number} 手`:""}</small>${word(r,e)}</p></div>`).join("")}</div>`;
 }
 
 export function archive(r:Room,g:Game) {

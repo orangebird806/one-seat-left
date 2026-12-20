@@ -93,7 +93,6 @@ export function setScene(room: Room | null) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content",
     { day: "#fff5d9", blood: "#20090e", stars: "#10142a" }[scene]);
   document.title = "出包魔法师 · " + { day: "白昼练习桌", blood: "血月之夜", stars: "星塔之夜" }[scene];
-  document.querySelectorAll(".cast-feedback,.moon-fx").forEach(el => el.remove());
 }
 
 export function modeCards() {
@@ -103,17 +102,4 @@ export function modeCards() {
     <button class="mode-card challenge" data-quick="blood">${portrait("expert", "", false)}
       <span><strong>血月挑战</strong><small>独自迎战三位血月</small></span><i>↗</i></button>
     </div>`;
-}
-
-// Ephemeral ink and claw marks are visual feedback only, never blockers.
-export function moonEffect(room: Room, changes: number[], success: boolean) {
-  if (mode(room) !== "blood" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  document.querySelector(".moon-fx")?.remove();
-  const fx = document.createElement("div");
-  fx.className = "moon-fx" + (!success || changes.some(n => n < 0) ? " wound" : "");
-  fx.setAttribute("aria-hidden", "true");
-  fx.innerHTML = `<span class="moon-vein"></span>` + Array.from({length: 14}, (_, i) =>
-    `<i style="--arc:${i * 137.5}deg;--flight:${34 + (i * 47) % 95}px;--delay:${i * 13}ms"></i>`).join("");
-  document.body.append(fx);
-  window.setTimeout(() => fx.remove(), 1450);
 }

@@ -253,7 +253,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "magician-ai"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "magician-engine",
  "serde",
@@ -262,7 +262,7 @@ dependencies = [
 
 [[package]]
 name = "magician-engine"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -270,7 +270,7 @@ dependencies = [
 
 [[package]]
 name = "magician-server"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "axum",
  "magician-ai",
@@ -284,7 +284,7 @@ dependencies = [
 
 [[package]]
 name = "magician-simulator"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "magician-engine",
  "serde",

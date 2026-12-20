@@ -253,14 +253,14 @@ button.portrait:hover img,.roster-person:hover img,.mode-card:hover img { transf
 }
 [data-scene="blood"] .seat-top .avatar {background:#93162b45;color:#ffcfb4;}
 [data-scene="day"] .seat-top .avatar {background:#d7e6d1;color:#286c59;}
-[data-scene] .room-page :is(.seat-top small,.secret-note,.hp small,.difficulty-label,.event p,.event small,.lobby-notes p,.turn-actions p,.turn-actions small,.spell-target,.waiting-panel p,.first-player,.seat-placeholder,.muted,.turn-banner small,.cast-card small,.cast-top span,.direction-note,.cast-label,.result-panel p,.choose-secret p,.secret-stone small) {
+[data-scene] .room-page :is(.seat-top small,.secret-note,.difficulty-label,.event p,.event small,.lobby-notes p,.turn-actions p,.turn-actions small,.spell-target,.waiting-panel p,.first-player,.seat-placeholder,.muted,.turn-banner small,.cast-card small,.cast-top span,.direction-note,.cast-label,.result-panel p,.choose-secret p,.secret-stone small) {
   color:var(--muted);
 }
 [data-scene] .room-page :is(.secret-note span,.lobby-notes b,.ready.yes,.turn-banner,.result-panel h2,.choose-secret h3) {color:var(--accent);}
 [data-scene] .room-page :is(.secret-stone,.turn-banner,.choose-secret) {
   background:var(--subtle);border-color:var(--line);
 }
-[data-scene] .room-page :is(.hp small,.secret-note,.seat-placeholder,.event small) {font-size:10px;}
+[data-scene] .room-page :is(.secret-note,.seat-placeholder,.event small) {font-size:10px;}
 [data-scene] .room-page :is(.event p,.cast-card small,.cast-label,.muted,.turn-banner small) {font-size:11px;}
 [data-scene] .seat-card {padding:13px 15px;}
 [data-scene] :is(.seat-card .hp,.seat-card .hand) {margin-top:8px;}
@@ -321,8 +321,6 @@ button.portrait:hover img,.roster-person:hover img,.mode-card:hover img { transf
 [data-scene="day"] .mini-stone.back {
   background:repeating-linear-gradient(55deg,#f1dcba,#f1dcba 4px,#e9cea0 5px,#e9cea0 6px);color:#8d5a20;border-color:#d7ad6c;
 }
-[data-scene="day"] .health-float {color:#bd3131;text-shadow:0 1px 4px white;}
-[data-scene="day"] .healed .health-float {color:#0d795e;}
 /* The tutor shows the estimate next to the actual cast, not in a tooltip. */
 .coach-panel,.notes-head {
   display:flex;align-items:center;gap:16px;
@@ -397,45 +395,6 @@ button.portrait:hover img,.roster-person:hover img,.mode-card:hover img { transf
 .known-hands p {border-bottom:1px dotted var(--line);padding-bottom:6px;}
 .notebook .version-note {margin-top:20px;font-size:10px;}
 
-/* A hit tears three short streaks across the affected seat. */
-[data-scene="blood"] .hit::after,[data-scene="blood"] .casting-failure::after {
-  content:"";position:absolute;pointer-events:none;inset:0;opacity:0;
-  background:linear-gradient(130deg,transparent 35%,#ff5c4a 47%,#e51339 60%,#710013 85%);
-  clip-path:polygon(99% 1%,70% 50%,21% 105%,60% 47%,99% 1%,68% 31%,52% 49%,8% 95%,42% 47%,68% 31%,95% 31%,73% 64%,33% 106%,65% 61%,95% 31%);
-  animation:claw .8s ease-out both;
-}
-@keyframes claw {0%{opacity:0;transform:translate(16%,-20%)} 24%{opacity:1} 50%{opacity:.84;transform:translate(0,0)} 100%{opacity:0;transform:translate(-9%,10%)}}
-.moon-fx {
-  position:fixed;inset:0;pointer-events:none;z-index:21;overflow:hidden;
-  display:grid;place-items:center;
-}
-.moon-vein {position:absolute;inset:0;box-shadow:inset 0 0 11vmin #df001d78;animation:bleed 1.2s ease-out both;}
-.moon-fx i {
-  width:7px;height:14px;background:#f14a4a;
-  border-radius:4px 80% 50% 70%;box-shadow:0 0 20px #ff122893;position:absolute;bottom:105px;
-  animation:embers .84s var(--delay) ease-out both;
-}
-.moon-fx.wound i {height:22px;background:#cf002a;}
-.moon-fx.wound .moon-vein {box-shadow:inset 0 0 16vmin #d5002699;}
-@keyframes bleed {0%,100%{opacity:0}20%{opacity:.88}}
-@keyframes embers {0%{opacity:0;transform:rotate(var(--arc)) translateY(-36px) scale(.3)}
- 25%{opacity:.95}100%{opacity:0;transform:rotate(var(--arc)) translateY(calc(-70px - var(--flight))) scale(.6)}}
-[data-scene="blood"] .cast-feedback {
-  background:linear-gradient(105deg,#430916fa,#1a060bfa);border:1px solid #eb8065aa;
-  box-shadow:0 14px 48px #0d0102a0,0 0 42px #bd061b55;
-}
-[data-scene="blood"] .cast-feedback strong {color:#ffd79c;}
-[data-scene="blood"] .cast-feedback.failure strong {color:#ff867e;}
-[data-scene="blood"] .cast-sigil {color:#ff9179;border-color:#e14f48;animation:moonPulse .93s ease-out;}
-@keyframes moonPulse {from {scale:.76;box-shadow:0 0 0 1px #ff364e;} to {scale:1;box-shadow:0 0 0 24px #b6071800;}}
-[data-scene="blood"] .cast-sigil b {background:#840f27;}
-[data-scene="day"] .cast-feedback {background:#fffaebfb;border:1px solid #b39568;box-shadow:0 8px 32px #6a471733;}
-[data-scene="day"] .cast-feedback :is(strong,.cast-sigil) {color:#216757;border-color:#3e8062;}
-[data-scene="day"] .cast-feedback.failure :is(strong,.cast-sigil) {color:#924817;border-color:#cc8756;}
-[data-scene="day"] .cast-feedback :is(p,small) {color:#624622;}
-[data-scene="day"] .cast-sigil b {background:#ffeab2;}
-[data-scene="day"] .room-page :is(.hit,.casting-failure) {animation:soft-hit 1.3s ease-out;}
-@keyframes soft-hit {25%{border-color:#c16d46;box-shadow:0 0 0 3px #b07d4b38;}}
 @media(min-width:1150px) {
   [data-scene] .table-layout {grid-template-columns:minmax(0,1fr) 232px;}
   [data-scene] .side-panel {display:block;padding:18px;}
@@ -490,7 +449,6 @@ button.portrait:hover img,.roster-person:hover img,.mode-card:hover img { transf
   .seat-card .difficulty-label select {width:64px;}
   .seat-card .seat-placeholder {margin-top:10px;padding:0;}
   .hp {font-size:11px;gap:2px;}
-  .seat-card .hp small {white-space:nowrap;}
   .seat-portrait,.seat-top .avatar {width:37px;height:37px;}
   .seat-card .mini-stone,[data-scene] .mini-stone {
     width:min(17.5%,31px);height:33px;
@@ -554,8 +512,6 @@ button.portrait:hover img,.roster-person:hover img,.mode-card:hover img { transf
 }
 @media (prefers-reduced-motion:reduce) {
   .portrait img,.study-toggle i::before {transition:none;}
-  .moon-fx,[data-scene="blood"] .hit::after,[data-scene="blood"] .casting-failure::after {display:none;}
-  [data-scene="blood"] .cast-sigil,[data-scene="day"] .room-page :is(.hit,.casting-failure) {animation:none;}
 }
 
 /* Keep a complete decision visible on a typical laptop. */
@@ -701,5 +657,4 @@ button.portrait:hover img,.roster-person:hover img,.mode-card:hover img { transf
   .modal .notebook table {font-size:10.5px;}
   .modal .notebook :is(th,td) {padding-inline:1px;}
 }
-[data-scene="day"] body:has(.modal-backdrop) .cast-feedback {display:none;}
 body:has(.modal-backdrop) {overflow:hidden;}

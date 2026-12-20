@@ -87,11 +87,15 @@ pub(crate) async fn recap(
         let room = find(&store, &code)?;
         let seat = student(room, &headers)?;
         let book = room.classroom.as_ref().unwrap();
-        if decisions(book, seat).next().is_none() {
-            return Err(bad("还没有可以复盘的出招"));
-        }
         (room.revision, seat, book.clone())
     };
+    recap_book(revision, seat, book).await
+}
+
+pub(crate) async fn recap_book(revision: u64, seat: usize, book: Classroom) -> ApiResult<Value> {
+    if decisions(&book, seat).next().is_none() {
+        return Err(bad("还没有可以复盘的出招"));
+    }
     let permit = LIMIT.acquire().await.map_err(|_| bad("导师暂时离席"))?;
     let rows = tokio::task::spawn_blocking(move || {
         let _permit = permit;
