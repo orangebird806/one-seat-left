@@ -26,7 +26,7 @@ def verify_files(root, info):
     assert info["name"] == root.name and info["release_kind"].endswith(("-player", "-mentor-play", "-mentor-preview"))
     if info["release_kind"].endswith("-player"):
         spec = read("resources.lock.json")
-        assert info["tag"] == spec["tag"]
+        assert info["tag"] == "v" + info["version"]
         assert info["version"] == read("web/package.json")["version"]
         assert info["resources_sha256"] == hashlib.sha256((ROOT/"resources.lock.json").read_bytes()).hexdigest()
         assert info["name"] == f"trouble-magician-{info['tag']}-{info['platform']}"

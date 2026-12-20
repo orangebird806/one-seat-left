@@ -2,9 +2,9 @@
 
 2～5 人的网页桌游。你能看见桌上每个人的魔法石，唯独看不见自己的。可以和朋友联机、挑战血月，或在白昼课堂里与导师弦钥拆解同一手牌。手机和电脑都能玩。
 
-[Windows x64](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/trouble-magician-v2.1.0-windows-x86_64.zip) · [Linux x86_64](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/trouble-magician-v2.1.0-linux-x86_64.tar.gz) · [全部附件与版本说明](https://github.com/orangebird806/one-seat-left/releases/tag/v2.1.0)
+**v2.1.0 源码版** 支持整局回放、白昼复盘和新版施法动画。请在 `main` 分支按[本地运行](#本地运行)的步骤启动。下文的开发命令都在合集的 `games/trouble-magician` 目录中运行。
 
-下载后请看[玩家包](#玩家包)。下文的开发命令都在合集的 `games/trouble-magician` 目录中运行。
+也可以直接下载 [v2.0.1 玩家包](#玩家包)，离线体验四档 AI 和白昼课堂。
 
 ## 已实现
 
@@ -32,20 +32,24 @@
 
 ## 玩家包
 
+下面的下载均为 **v2.0.1**。要体验整局回放和新版施法动画，请[从源码运行 v2.1.0](#本地运行)。
+
+[Windows x64](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-windows-x86_64.zip) · [Linux x86_64](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-linux-x86_64.tar.gz) · [全部附件与版本说明](https://github.com/orangebird806/one-seat-left/releases/tag/v2.0.1)
+
 - **Windows x64** 解压整个目录。自己玩双击「仅本机启动.bat」。要和局域网里的朋友玩，双击「启动游戏.bat」，把窗口里显示的地址发给朋友。
 - **Linux x86_64** 需要 glibc 2.34 或更高版本。解压后在包内执行 `./start.sh`，访问 [127.0.0.1:3000](http://127.0.0.1:3000/)。局域网开桌可用 `BIND_ADDR=0.0.0.0:3000 ./start.sh`，朋友通过房主的局域网地址加入。
 - **更新与备份** 关闭旧服务，将新包解压到另一个文件夹，再把原来的 `data/` 复制过去。个人课间题保留在原浏览器和站点中。
-- **校验** 两个玩家包各约 12 MB，自带四档 AI 和导师。可以用 [SHA256SUMS.txt](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/SHA256SUMS.txt) 核对下载文件。包内的 `VERSION.json` 和 `CHECKSUMS.json` 记录版本及各文件的校验值。
+- **校验** 两个玩家包各约 12 MB，自带四档 AI 和导师。可以用 [SHA256SUMS.txt](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/SHA256SUMS.txt) 核对下载文件。包内的 `VERSION.json` 和 `CHECKSUMS.json` 记录版本及各文件的校验值。
 
 ## 源码资源
 
-出包魔法师的全部模型和美术文件单独发布。[资源清单](resources.lock.json) 固定版本、文件名、大小和 SHA-256。`npm run build` 或 `npm run dev` 会自动获取缺少的运行资源。文件完整时只做本地校验。直接运行 Cargo 前，请先执行 `python3 tools/resources.py`。运行测试还需要 `--all`。
+v2.1.0 沿用 v2.0.1 的模型和插画。[资源清单](resources.lock.json) 固定版本、文件名、大小和 SHA-256。`npm run build` 或 `npm run dev` 会自动获取缺少的运行资源。文件完整时只做本地校验。直接运行 Cargo 前，请先执行 `python3 tools/resources.py`。运行测试还需要 `--all`。
 
 | 附件 | 内容 | 用途 |
 | --- | --- | --- |
-| [models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/trouble-magician-v2.1.0-models.zip) | 15 份模型 | 编译游戏服务端 |
-| [art.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/trouble-magician-v2.1.0-art.zip) | 5 张头像、3 张场景 | 构建网页 |
-| [test-models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.1.0/trouble-magician-v2.1.0-test-models.zip) | 6 份历史模型 | 回归测试和评测 |
+| [models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-models.zip) | 15 份模型 | 编译游戏服务端 |
+| [art.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-art.zip) | 5 张头像、3 张场景 | 构建网页 |
+| [test-models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-test-models.zip) | 6 份历史模型 | 回归测试和评测 |
 
 离线安装时，把所需 ZIP 原名放到同一个目录，运行 `python3 tools/resources.py --from-dir /path/to/downloads`。可加 `--all` 安装测试模型。资源有本地修改时脚本会停止，备份后可以用 `--repair` 恢复发布版。只想核对文件可用 `--check`。构建与验证玩家包见[发布说明](releases/README.md)。
 

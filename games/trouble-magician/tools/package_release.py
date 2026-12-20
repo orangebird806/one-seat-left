@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import tempfile
 from pathlib import Path
 
@@ -34,26 +35,28 @@ def verify_levels() -> dict:
 
 
 def release_tag() -> str:
-    resources.ensure(check=True)
-    tag = resources.load_lock()["tag"]
+    # A source update may reuse byte-identical assets from an earlier release.
     version = json.loads((ROOT / "web/package.json").read_text(encoding="utf-8"))["version"]
-    if tag not in ("v" + version, "v" + version.removesuffix(".0")):
-        raise ValueError("Resource tag and web version do not match")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise ValueError("Expected a three-part game version")
     if f'version = "{version}"' not in (ROOT / "Cargo.toml").read_text(encoding="utf-8").splitlines():
         raise ValueError("Server and web versions do not match")
-    return tag
+    return "v" + version
 
 
-def package(platform: str, build: Path, destination: Path, *, preview: bool = False,
+def package(platform: str, build: Path, destination: Path | None, *, preview: bool = False,
             with_tools: bool = False) -> tuple[Path, Path]:
     windows = platform == "windows"
     check_build(build, ".exe" if windows else "", with_tools=with_tools)
     levels = verify_levels()
     if not preview and with_tools:
         raise ValueError("Player releases contain only the server, launchers, website and instructions")
+    if not preview:
+        resources.ensure(check=True)
     tag = None if preview else release_tag()
     variant = "player" if tag else ("mentor-preview" if with_tools else "mentor-play")
     name = f"trouble-magician-{tag or variant}-{platform}-x86_64"
+    destination = destination or (RELEASES / tag if tag else RELEASES)
     destination.mkdir(parents=True, exist_ok=True)
     output = destination / (name + (".zip" if windows else ".tar.gz"))
     checksum = output.with_name(output.name + ".sha256")
@@ -90,8 +93,7 @@ def main(*, preview=False) -> None:
     opts = parser.parse_args()
     target = "x86_64-pc-windows-gnu/release" if opts.platform == "windows" else "release"
     binaries = opts.build_dir or ROOT/"target"/target
-    destination = opts.output_dir or (RELEASES if preview else RELEASES / resources.load_lock()["tag"])
-    path, sums = package(opts.platform, binaries, destination,
+    path, sums = package(opts.platform, binaries, opts.output_dir,
                          preview=preview, with_tools=opts.with_tools)
     print(f"{path} ({path.stat().st_size:,} bytes)")
     print(sums.read_text(encoding="ascii").strip())

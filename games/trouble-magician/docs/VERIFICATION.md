@@ -2,9 +2,9 @@
 
 [怎么玩](MENTOR.md) · [两手实战、对照实验和复现步骤](MENTOR-DEVELOPMENT.md)
 
-## 正式包
+## 本地玩家包
 
-普通对局、血月和课堂分别检查场景切换与实际图片解码。发布包从独立目录构建，核对压缩包、内置的八张 WebP、版本号和服务状态。验证命令见下方。研究工具和早期试玩包的历史结果一并保留，正式玩家包只需启动服务端。
+普通对局、血月和课堂分别检查场景切换与实际图片解码。发布包从独立目录构建，核对压缩包、内置的八张 WebP、版本号和服务状态。验证命令见下方。研究工具和早期试玩包的历史结果一并保留，本地玩家包只需启动服务端。
 
 ## v2.1.0 整局回放
 
@@ -51,7 +51,8 @@ MAGICIAN_LESSON_VIEW=target/release/examples/lesson_view python3 tests/learning.
 node tests/learning_ui.cjs
 python3 tests/replays.py
 node tests/replay_ui.cjs
-python3 tests/release_resources.py releases/v2.1.0
+python3 tools/resources.py --pack releases/resources-v2.0.1
+python3 tests/release_resources.py releases/resources-v2.0.1
 target/release/examples/lesson_cases --edges | node tests/mentor_voice.cjs
 python3 tests/mentor_reveal.py --plans | node tests/mentor_voice.cjs
 python3 tests/mentor_replies.py | node tests/mentor_voice.cjs
