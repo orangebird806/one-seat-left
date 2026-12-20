@@ -14,7 +14,7 @@ def check(directory: Path) -> None:
     with tempfile.TemporaryDirectory(prefix="星塔 resources ") as tmp:
         game = Path(tmp)
         (game / "tools").mkdir()
-        for name in ("tools/resources.py", "resources.lock.json"):
+        for name in ("tools/resources.py", "resources.lock.json", "LICENSE"):
             shutil.copyfile(ROOT / name, game / name)
         packs = json.loads((game / "resources.lock.json").read_text(encoding="utf-8"))["packs"]
 

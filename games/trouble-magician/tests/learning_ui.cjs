@@ -875,6 +875,13 @@ async function test(browser, origin) {
   const close = ()=>p.keyboard.press("Escape")
   await p.goto(origin)
   await checkLayout(p,'home')
+  await click('[data-modal=license]')
+  await exists('.license-text')
+  const license = (await fs.readFile(path.join(__dirname,'../LICENSE'),'utf8')).replaceAll('\r\n','\n')
+  assert.equal((await p.locator('.license-text').textContent()).trim(),license.trim())
+  assert.match(license,/Copyright \(c\) 2026 orangebird/)
+  await checkLayout(p,'license')
+  await close()
   assert.equal(await p.locator('.mentor-exercises').getAttribute('href'),'./lessons.html')
   assert.equal(await count('.roster-person'),4)
   for (const id of ['easy','normal','hard','expert']) {

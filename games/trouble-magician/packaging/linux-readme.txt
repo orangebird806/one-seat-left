@@ -1,4 +1,4 @@
-出包魔法师 · 星塔之夜 v2.0
+出包魔法师 · 星塔之夜 v2.0.1
 Linux x86_64 本机版
 
 解开整个压缩包，在解压后的目录运行 ./start.sh，打开 http://127.0.0.1:3000/。
@@ -14,3 +14,5 @@ Linux x86_64 本机版
 
 四档 AI 已编译在服务端内，无需 Python、显卡或额外的模型文件。
 玩法见 docs/RULES.md，学习笔记的读法见 docs/MENTOR.md。
+
+© 2026 orangebird · MIT 许可，全文见包内 LICENSE 文件。

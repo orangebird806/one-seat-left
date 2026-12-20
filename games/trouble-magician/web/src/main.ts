@@ -1,3 +1,5 @@
+import licenseText from "../../LICENSE?raw";
+import { version } from "../package.json";
 import "./style.css";
 import "./modes.css";
 import "./notebook.css";
@@ -417,7 +419,12 @@ function dialog() {
     content = `<div class="eyebrow">A NEW TABLE, A NEW STORY</div><h2>开一桌魔法对决。</h2><form id="create-form"><label class="study-toggle">${portrait("guide","",false)}<span><b>学习模式</b><small>白昼练习桌 · 最多一名真人</small></span><input type="checkbox" id="learning" name="learning"/><i></i></label><label>房间名称<input name="name" required maxlength="32" value="今晚，谁会出包？"/></label><label>你的昵称<input name="player_name" required maxlength="20" value="见习魔法师" autocomplete="nickname"/></label><div class="form-row"><label>参赛人数<select name="players" id="players">${[2, 3, 4, 5].map((n) => `<option ${n === 4 ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>AI 席位<select name="ai_count" id="ai-count">${[0, 1, 2, 3].map((n) => `<option>${n}</option>`).join("")}</select></label></div><label>AI 来源<select name="ai_driver"><option value="builtin">内置 AI · 自动对战</option><option value="external">外部客户端 · 自行接入</option></select></label><div class="ai-caption" id="ai-caption"><span>选择对手</span><button type="button" class="text-btn" id="all-blood">☾　全部设为血月</button></div><div id="ai-fields"></div><label class="check-label"><input type="checkbox" name="participate" id="participate" checked/> 我也参加对战</label><p class="form-hint" id="mode-hint" aria-live="polite"></p><button class="primary full" ${busy ? "disabled" : ""}>创建房间 →</button></form>`;
   else if (modal === "join")
     content = `<div class="eyebrow">SAVE YOU A SEAT</div><h2>朋友们在等你。</h2><form id="join-form"><label>房间码<input name="code" required pattern="[A-Za-z0-9]{6}" maxlength="6" placeholder="六位房间码" value="${esc(new URLSearchParams(location.search).get("room") || "")}" style="text-transform:uppercase"/></label><label>你的昵称<input name="name" required maxlength="20" placeholder="怎么称呼这位魔法师？" autocomplete="nickname"/></label><button class="primary full" ${busy ? "disabled" : ""}>加入房间 →</button></form>`;
-  else if (modal === "rules")
+  else if (modal === "license") {
+    const paragraphs = licenseText.trim().split(/\r?\n\r?\n/).map(text => `<div>${esc(text)}</div>`);
+    content = `<div class="eyebrow">出包魔法师 · v${version}</div><h2>开源许可</h2>
+      <div class="license-text" lang="en">${paragraphs.join("\n\n")}</div>
+      <p>本项目为非官方同人实现。游戏名称和原作归其原权利人所有。第三方依赖保留各自的许可。</p>`;
+  } else if (modal === "rules")
     content = `<div class="eyebrow">STANDARD RULES · 2–5 PLAYERS</div><h2>一份不出包的魔法指南。</h2><div class="rule-content"><h3>白天学读牌，夜晚迎战血月</h3><p>所有 AI 都选择血月时，桌面会变成血月之夜。如果开启学习模式，桌面始终保持白昼。学习模式最多允许一名真人，导师只站在这一席的视角。若全是内置 AI，可以跟着行动席位单步演示。持有率是手中至少有一块的估计概率，翻开推演笔记可查看牌堆数量估计和选招比较。也可以收起提示，出招后再回看。点「试走」可以在纸上挑结果、换骰点。喜欢哪一手，点「留下这一手」存成自己的课间题。每轮结束时打开「课后小笺」，能挑以前的出招重新选。本轮复盘还可以点「翻牌对答案」，考考弦钥猜得准不准。</p><h3>01 · 看别人的，猜自己的</h3><p>共 36 块魔法石，编号 1～8，每种数量等于编号。每人 5 块，自己的要到本轮结束才看得见。生命初始和上限都是 6。两人局公开移除 12 块，三人局 6 块；另留 4 块秘密石。</p><h3>02 · 施法，然后决定要不要收手</h3><p>每回合至少尝试一次。猜中则移除一块并结算法术，可继续施放不小于上一次编号的法术。猜错失去 1 生命，回合结束；龙的反噬改为掷骰失去 1～3 生命。结束回合补满 5 块，牌堆不足则尽量补。</p><h3>03 · 每一轮都离塔顶更近</h3><p>任意玩家死亡或有人清空手牌，本轮立即结束。清空者得 3 分，其他人生命归零、不得分。击杀者得 3 分，其他存活者得 1 分。反噬自杀则其余存活者各得 1 分。存活者每块秘密石额外得 1 分。</p><p>每轮重新洗全部石头并恢复 6 生命，由上轮结束行动者的下家开始（首尾相邻）。有人累计达到 8 分，整场结束。同时达到 8 分的人先比本轮得分，再比余血。两项都相同就共同获胜。线上起始玩家由房主按最年长者选择，违规编号会被界面阻止。</p><h3>04 · 认识你的魔法</h3>${spells.map((s, i) => `<div class="rule-spell" style="--spell:${s.color}">${icon(s.icon)}<div><b>${i + 1} · ${s.name} × ${i + 1}</b><p>${s.desc}</p></div></div>`).join("")}<p>秘密石仅持有者可见；4 号成功后选取，秘密石用尽则无效果。内置 AI 自动行动；外部 AI 需自行连接程序。所有难度都遵守相同的隐藏信息规则。每轮结束和游戏结束后，玩家可以看到自己的手牌；全内置 AI 对局的观战者可以看到所有 AI 的手牌。</p><a href="https://www.rulespal.com/abracada-what/rulebook" target="_blank" rel="noopener">查看标准规则书 ↗</a></div>`;
   else if (modal.startsWith("spell:")) {
     const i = Number(modal.split(":")[1]),
@@ -425,13 +432,13 @@ function dialog() {
     content = `<div class="spell-detail" style="--spell:${s.color}">${icon(s.icon)}<div class="eyebrow">SPELL 0${i + 1} · ${i + 1} STONES</div><h2>${s.name}</h2><p>${s.desc}</p><button class="primary" data-modal="create">去试试这道咒语 →</button></div>`;
   } else if (modal === "agents")
     content = `<div class="eyebrow">BRING YOUR OWN INTELLIGENCE</div><h2>为你的 AI 开放的座位。</h2><p>凭证可控制对应 AI 席位。每个客户端先读取 difficulty，以该难度发送 ready 确认，再轮询 state 并提交 actions。请妥善保存，不要分享给对手。</p><pre id="agent-output">正在读取接口凭证…</pre><p class="form-hint">完整协议见项目 docs/API.md；内置 AI 自动运行；这些凭证仅用于外部接入或调试。</p>`;
-  return `<div class="modal-backdrop"><section class="modal ${modal === "rules" || modal==="history" || notebook ? "wide" : ""} ${modal.startsWith("profile:") ? "profile-modal" : notebook ? "notes-modal" : ""}" role="dialog" aria-modal="true" aria-label="${modal==="history"?"星塔记事":modal === "rules" ? "玩法指南" : modal === "recap" ? "弦钥的课后小笺" : modal === "review" ? "回看我的出招" : modal === "notes" ? "推演笔记" : modal.startsWith("profile:") ? "角色介绍" : "房间设置"}" tabindex="-1"><button class="close" aria-label="关闭" data-close>×</button>${content}</section></div>`;
+  return `<div class="modal-backdrop"><section class="modal ${modal === "rules" || modal === "license" || modal==="history" || notebook ? "wide" : ""} ${modal.startsWith("profile:") ? "profile-modal" : notebook ? "notes-modal" : ""}" role="dialog" aria-modal="true" aria-label="${modal==="history"?"星塔记事":modal === "rules" ? "玩法指南" : modal === "license" ? "开源许可" : modal === "recap" ? "弦钥的课后小笺" : modal === "review" ? "回看我的出招" : modal === "notes" ? "推演笔记" : modal.startsWith("profile:") ? "角色介绍" : "房间设置"}" tabindex="-1"><button class="close" aria-label="关闭" data-close>×</button>${content}</section></div>`;
 }
 function render() {
   const focused = document.activeElement as HTMLInputElement | null;
   const id = focused?.id;
   setScene(home ? null : room);
-  app.innerHTML = `${header()}${home ? landing() : room ? roomView(room) : '<main class="loading">✧<p>正在为你点亮魔法阵…</p><button class="secondary" data-home>返回大厅</button></main>'}<footer><span>✧ &nbsp; 出包魔法师 · ${home ? "星塔之夜" : {stars:"星塔之夜", day:"白昼课堂", blood:"血月之夜"}[mode(room)]}</span><span>v2.0 · 非官方同人实现 · 原创界面 · 标准规则</span><button class="text-btn" data-modal="rules">让魔法发生。</button></footer>${dialog()}`;
+  app.innerHTML = `${header()}${home ? landing() : room ? roomView(room) : '<main class="loading">✧<p>正在为你点亮魔法阵…</p><button class="secondary" data-home>返回大厅</button></main>'}<footer><span>✧ &nbsp; 出包魔法师 · ${home ? "星塔之夜" : {stars:"星塔之夜", day:"白昼课堂", blood:"血月之夜"}[mode(room)]}</span><span>v${version} · 非官方同人实现 · 标准规则</span><button class="license-link" data-modal="license" title="查看 MIT 许可">© 2026 orangebird · MIT</button><button class="text-btn" data-modal="rules">让魔法发生。</button></footer>${dialog()}`;
   if (modal) {
     document.querySelector<HTMLElement>(".modal")?.focus();
     if (id) document.getElementById(id)?.focus();

@@ -4,7 +4,7 @@
 
 ## 服务状态
 
-`GET /api/health` 无需凭证。v2.0 服务端返回 `{"ok":true,"ruleset":"standard-1","version":"2.0.0"}`。其中 `version` 是服务端的版本号，房间与 AI 接口仍为 v1。
+`GET /api/health` 无需凭证。v2.0.1 服务端返回 `{"ok":true,"ruleset":"standard-1","version":"2.0.1"}`。其中 `version` 是服务端的版本号，房间与 AI 接口仍为 v1。
 
 ## 创建与加入
 

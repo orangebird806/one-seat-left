@@ -3,7 +3,9 @@ members = ["crates/engine", "crates/server", "crates/simulator", "crates/ai"]
 resolver = "2"
 
 [workspace.package]
-version = "2.0.0"
+version = "2.0.1"
+license = "MIT"
+authors = ["orangebird"]
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

@@ -1,8 +1,8 @@
 {
-  "tag": "v2.0",
+  "tag": "v2.0.1",
   "packs": {
     "models": {
-      "name": "trouble-magician-v2.0-models.zip",
+      "name": "trouble-magician-v2.0.1-models.zip",
       "files": {
         "models/nn-round2/nn-ppo-v6-128.json": {
           "bytes": 873379,
@@ -65,11 +65,11 @@
           "sha256": "9b319572f25895cdd4c939df5f17525e719d8f527c7b48b93b02de2cf41d767c"
         }
       },
-      "bytes": 8829424,
-      "sha256": "1b33045a16790cf6c3d4260e6b5ca7639ddf2b945fbd48bbe5ad1de58d4b3639"
+      "bytes": 8830142,
+      "sha256": "922729eca0d1706812d354cfe96d87f5a4c0b60c3c63028bf0362bd806e500f4"
     },
     "art": {
-      "name": "trouble-magician-v2.0-art.zip",
+      "name": "trouble-magician-v2.0.1-art.zip",
       "files": {
         "web/src/art/apprentice.webp": {
           "bytes": 95318,
@@ -104,11 +104,11 @@
           "sha256": "429b95c5fc0a94c6fe3da071e6b4cb76bdf43b60977404e4d7cc4cdeab050c65"
         }
       },
-      "bytes": 1428174,
-      "sha256": "348356c8420a90698c49bd77da03742121bec36c6cd375ea78edb5284de96bd1"
+      "bytes": 1428892,
+      "sha256": "e3cc3e5ce80194dfeccbe9953c42166bf29e4d1578c4d0d1c204235bbacb922b"
     },
     "test-models": {
-      "name": "trouble-magician-v2.0-test-models.zip",
+      "name": "trouble-magician-v2.0.1-test-models.zip",
       "files": {
         "models/nn-round1/nn-ppo-v2-020.json": {
           "bytes": 873915,
@@ -135,8 +135,8 @@
           "sha256": "c1830dd88228804076057c3dd52bffbdde182ee780acdb0a89aec8e1230e00df"
         }
       },
-      "bytes": 1707537,
-      "sha256": "947e94d112f86d208f0545df8da1df8d8520d4198a6ca5cd8ae085436240d25f"
+      "bytes": 1708255,
+      "sha256": "581107832b4c3fb9573f02693d240af5d25d46a4cb4b3e32bd8cff751a230484"
     }
   }
 }

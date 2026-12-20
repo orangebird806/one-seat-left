@@ -1,6 +1,6 @@
 # 星塔角色与场景
 
-五张头像和三张场景收在 [v2.0 插画包](https://github.com/orangebird806/one-seat-left/releases/download/v2.0/trouble-magician-v2.0-art.zip) 中。运行 `python3 tools/resources.py` 后，原图会放到 `web/src/art/`。姓名、台词和角色介绍见 [cast.ts](../web/src/cast.ts)。
+五张头像和三张场景收在 [v2.0.1 插画包](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-art.zip) 中。运行 `python3 tools/resources.py` 后，原图会放到 `web/src/art/`。姓名、台词和角色介绍见 [cast.ts](../web/src/cast.ts)。
 
 | 角色 | 文件 |
 | --- | --- |

@@ -1,4 +1,4 @@
-# 出包魔法师 v2.0 · 2026-12-20
+# 出包魔法师 v2.0.1 · 2026-12-20
 
 [怎么玩](MENTOR.md) · [两手实战、对照实验和复现步骤](MENTOR-DEVELOPMENT.md)
 
@@ -45,8 +45,8 @@ python3 tests/mentor_replies.py | node tests/mentor_voice.cjs
 先按[打包说明](../releases/README.md)生成对应平台的归档，再验证解压后的游戏。在相应的原生系统上无需另指定运行器。Linux 上复核 Windows 版本时，给第二条命令加 `--runner` 和 Wine 运行器的路径。
 
 ```sh
-python3 tests/mentor_preview.py releases/v2.0/trouble-magician-v2.0-linux-x86_64.tar.gz
-python3 tests/mentor_preview.py releases/v2.0/trouble-magician-v2.0-windows-x86_64.zip
+python3 tests/mentor_preview.py releases/v2.0.1/trouble-magician-v2.0.1-linux-x86_64.tar.gz
+python3 tests/mentor_preview.py releases/v2.0.1/trouble-magician-v2.0.1-windows-x86_64.zip
 ```
 
 完整的集成回归还需在 `MAGICIAN_BASELINE_DIR` 指定旧专家所在的可执行程序目录，里面有同平台的 `magician-ai` 与 `magician-server`。所有测试都应使用临时数据目录。

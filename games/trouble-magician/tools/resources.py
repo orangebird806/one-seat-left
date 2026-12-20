@@ -58,9 +58,12 @@ def create_pack(pack: dict) -> bytes:
     """Deterministic entry order, timestamps and permissions, no host paths."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        for file in sorted(pack["files"]):
+        # Ship the notice with each redistributable pack. It is already in
+        # the source tree and is never installed over the local license.
+        for file in ["LICENSE", *sorted(pack["files"])]:
             data = local(file).read_bytes()
-            pack["files"][file] = digest(data)
+            if file != "LICENSE":
+                pack["files"][file] = digest(data)
             info = zipfile.ZipInfo(file)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
@@ -75,8 +78,10 @@ def unpack(pack: dict, data: bytes) -> dict[str, bytes]:
         raise ValueError(f"Archive size or SHA-256 mismatch: {pack['name']}")
     files = pack["files"]
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        if sorted(archive.namelist()) != sorted(files):
+        if sorted(archive.namelist()) != sorted(["LICENSE", *files]):
             raise ValueError(f"Unexpected archive entries: {pack['name']}")
+        if archive.read("LICENSE") != local("LICENSE").read_bytes():
+            raise ValueError(f"Unexpected license: {pack['name']}")
         content = {}
         for file, expected in files.items():
             if archive.getinfo(file).file_size != expected["bytes"]:

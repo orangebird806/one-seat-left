@@ -4,7 +4,7 @@ WORKDIR /build/web
 COPY web/package*.json ./
 RUN npm ci
 COPY tools/resources.py tools/prepare.mjs /build/tools/
-COPY resources.lock.json /build/
+COPY resources.lock.json LICENSE /build/
 COPY models/ /build/models/
 COPY web/ ./
 RUN npm run build
@@ -19,6 +19,7 @@ RUN cargo build --release --locked --workspace
 FROM debian:bookworm-slim
 RUN useradd --system --uid 10001 magician && mkdir -p /app/data && chown magician /app/data
 WORKDIR /app
+COPY LICENSE ./LICENSE
 COPY --from=backend /build/target/release/magician-server /usr/local/bin/magician-server
 COPY --from=backend /build/target/release/magician-simulator /usr/local/bin/magician-simulator
 COPY --from=backend /build/target/release/magician-ai /usr/local/bin/magician-ai

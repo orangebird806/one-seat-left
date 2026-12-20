@@ -11,6 +11,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import tarfile
 import zipfile
 from pathlib import Path
@@ -96,7 +97,8 @@ def check_build(build_dir: Path, suffix: str, *, with_tools: bool = True) -> Non
     manifest = dist / ".vite/manifest.json"
     if not manifest.is_file():
         raise SystemExit("Missing web manifest. Run npm run build in web/.")
-    sources = [*(web / "src").rglob("*"), web / "index.html", web / "lessons.html", web / "vite.config.ts"]
+    sources = [*(web / "src").rglob("*"), web / "index.html", web / "lessons.html",
+               web / "vite.config.ts", web / "package.json", ROOT / "LICENSE"]
     if max(p.stat().st_mtime for p in sources if p.is_file()) > manifest.stat().st_mtime:
         raise SystemExit("The built web assets are stale. Run npm run build in web/.")
 
@@ -136,9 +138,41 @@ def copy_tools(staging: Path, build_dir: Path, windows: bool) -> None:
     shutil.copy2(ROOT / "docs/SIMULATOR.md", staging / "docs/SIMULATOR.md")
 
 
+def write_notices(staging: Path, build_dir: Path, windows: bool) -> None:
+    """Keep dependency attribution separate from the game's MIT grant."""
+    target = "x86_64-unknown-linux-gnu"
+    if windows:
+        target = ("x86_64-pc-windows-gnu" if "x86_64-pc-windows-gnu" in build_dir.parts
+                  else "x86_64-pc-windows-msvc")
+    metadata = json.loads(subprocess.check_output([
+        "cargo", "metadata", "--format-version", "1", "--locked", "--offline",
+        "--filter-platform", target,
+    ], cwd=ROOT))
+    # Preserve each copyright statement. Consolidate only identical texts.
+    notices: dict[str, list[str]] = {}
+    for package in sorted(metadata["packages"], key=lambda p: (p["name"], p["version"])):
+        if not package["source"]:
+            continue
+        folder = Path(package["manifest_path"]).parent
+        for path in sorted(folder.iterdir()):
+            if path.is_file() and path.name.upper().startswith(("LICENSE", "COPYING", "NOTICE")):
+                label = f"{package['name']} {package['version']}  /  {path.name}"
+                notices.setdefault(path.read_text(encoding="utf-8"), []).append(label)
+    vite = ROOT / "web/node_modules/vite"
+    version = json.loads((vite / "package.json").read_text(encoding="utf-8"))["version"]
+    license_text = (vite / "LICENSE.md").read_text(encoding="utf-8")
+    notices.setdefault(license_text, []).append(f"Vite {version}  /  LICENSE.md")
+    sections = ["Third-party notices · Rust dependencies and Vite"]
+    for text, sources in notices.items():
+        sections.append("\n".join(sources) + "\n" + "=" * 60 + "\n" + text)
+    write_text(staging / "THIRD_PARTY_NOTICES.txt", "\n\n".join(sections), bom=windows)
+
+
 def copy_runtime(staging: Path, build_dir: Path, windows: bool, *, with_tools: bool = True) -> None:
     server = "magician-server.exe" if windows else "magician-server"
     shutil.copy2(build_dir / server, staging / server)
+    shutil.copy2(ROOT / "LICENSE", staging / "LICENSE")
+    write_notices(staging, build_dir, windows)
     dist = ROOT / "web/dist"
     target = staging / "web/dist"
     (target / "assets").mkdir(parents=True)
@@ -176,6 +210,8 @@ def write_version(staging: Path, windows: bool, kind: str, *, version_tag: str |
     version = {
         "name": staging.name,
         "game": "出包魔法师 · 星塔之夜",
+        "copyright": "© 2026 orangebird",
+        "license": "MIT",
         "release_kind": f"portable-{platform}-{kind}",
         "build_date": now.date().isoformat(),
         "built_at": now.isoformat(),

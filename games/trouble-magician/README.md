@@ -1,8 +1,8 @@
-# 出包魔法师 · 星塔之夜 v2.0
+# 出包魔法师 · 星塔之夜 v2.0.1
 
 2～5 人的网页桌游。你能看见桌上每个人的魔法石，唯独看不见自己的。可以和朋友联机、挑战血月，或在白昼课堂里与导师弦钥拆解同一手牌。手机和电脑都能玩。
 
-[Windows x64](https://github.com/orangebird806/one-seat-left/releases/download/v2.0/trouble-magician-v2.0-windows-x86_64.zip) · [Linux x86_64](https://github.com/orangebird806/one-seat-left/releases/download/v2.0/trouble-magician-v2.0-linux-x86_64.tar.gz) · [全部附件与版本说明](https://github.com/orangebird806/one-seat-left/releases/tag/v2.0)
+[Windows x64](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-windows-x86_64.zip) · [Linux x86_64](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-linux-x86_64.tar.gz) · [全部附件与版本说明](https://github.com/orangebird806/one-seat-left/releases/tag/v2.0.1)
 
 下载后请看[玩家包](#玩家包)。下文的开发命令都在合集的 `games/trouble-magician` 目录中运行。
 
@@ -31,7 +31,7 @@
 - **Windows x64** 解压整个目录。自己玩双击「仅本机启动.bat」。要和局域网里的朋友玩，双击「启动游戏.bat」，把窗口里显示的地址发给朋友。
 - **Linux x86_64** 需要 glibc 2.34 或更高版本。解压后在包内执行 `./start.sh`，访问 [127.0.0.1:3000](http://127.0.0.1:3000/)。局域网开桌可用 `BIND_ADDR=0.0.0.0:3000 ./start.sh`，朋友通过房主的局域网地址加入。
 - **更新与备份** 关闭旧服务，将新包解压到另一个文件夹，再把原来的 `data/` 复制过去。个人课间题保留在原浏览器和站点中。
-- **校验** 两个玩家包各约 12 MB，自带四档 AI 和导师。可以用 [SHA256SUMS.txt](https://github.com/orangebird806/one-seat-left/releases/download/v2.0/SHA256SUMS.txt) 核对下载文件。包内的 `VERSION.json` 和 `CHECKSUMS.json` 记录版本及各文件的校验值。
+- **校验** 两个玩家包各约 12 MB，自带四档 AI 和导师。可以用 [SHA256SUMS.txt](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/SHA256SUMS.txt) 核对下载文件。包内的 `VERSION.json` 和 `CHECKSUMS.json` 记录版本及各文件的校验值。
 
 ## 源码资源
 
@@ -39,9 +39,9 @@
 
 | 附件 | 内容 | 用途 |
 | --- | --- | --- |
-| [models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0/trouble-magician-v2.0-models.zip) | 15 份模型 | 编译游戏服务端 |
-| [art.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0/trouble-magician-v2.0-art.zip) | 5 张头像、3 张场景 | 构建网页 |
-| [test-models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0/trouble-magician-v2.0-test-models.zip) | 6 份历史模型 | 回归测试和评测 |
+| [models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-models.zip) | 15 份模型 | 编译游戏服务端 |
+| [art.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-art.zip) | 5 张头像、3 张场景 | 构建网页 |
+| [test-models.zip](https://github.com/orangebird806/one-seat-left/releases/download/v2.0.1/trouble-magician-v2.0.1-test-models.zip) | 6 份历史模型 | 回归测试和评测 |
 
 离线安装时，把所需 ZIP 原名放到同一个目录，运行 `python3 tools/resources.py --from-dir /path/to/downloads`。可加 `--all` 安装测试模型。资源有本地修改时脚本会停止，备份后可以用 `--repair` 恢复发布版。只想核对文件可用 `--check`。构建与验证玩家包见[发布说明](releases/README.md)。
 
@@ -131,4 +131,10 @@ python3 tests/learning.py
 
 GNU Windows 构建时使用 `cargo +1.94.0-x86_64-pc-windows-gnu test --workspace --locked --target x86_64-pc-windows-gnu`，build 命令同理。集成测试使用临时数据目录与临时端口，覆盖真人对战、完整比赛、AI 席位和难度确认、权限、版本冲突、隐藏信息、服务重启和模拟器协议。
 
-项目为非官方同人实现，不使用官方图片；游戏名称和原作归其原权利人所有。
+## 许可
+
+© 2026 orangebird
+
+本项目的源码、文档、随附模型和原创插画采用 [MIT 许可](LICENSE)。玩家包与资源包均附有许可正文，也可点击游戏页脚的「© 2026 orangebird · MIT」离线查看。
+
+本项目为非官方同人实现，未使用官方图片。游戏名称和原作归其原权利人所有。第三方依赖保留各自的许可，相关声明见玩家包中的 `THIRD_PARTY_NOTICES.txt`，版本见 [Cargo.lock](Cargo.lock) 和 [web/package-lock.json](web/package-lock.json)。

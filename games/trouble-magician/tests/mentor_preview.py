@@ -34,6 +34,11 @@ def verify_files(root, info):
         expected = sorted(row["sha256"] for row in spec["packs"]["art"]["files"].values())
         assert sorted(hashlib.sha256(p.read_bytes()).hexdigest() for p in assets.glob("*.webp")) == expected
     files = read(root/"CHECKSUMS.json")
+    assert info["license"] == "MIT" and info["copyright"] == "© 2026 orangebird"
+    assert "LICENSE" in files and (root/"LICENSE").read_bytes() == (ROOT/"LICENSE").read_bytes()
+    assert "THIRD_PARTY_NOTICES.txt" in files
+    notices = (root/"THIRD_PARTY_NOTICES.txt").read_text(encoding="utf-8-sig")
+    assert "Vite " in notices and "tokio 1." in notices and "serde 1." in notices
     for field in ("server", "entrypoint", "local_only_entrypoint"):
         assert info[field] in files
     assert info["builtin_ai"] == read("packaging/bots.json")["builtin"]
