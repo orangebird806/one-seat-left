@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.bin binary
+*.webp binary
+*.png binary
+*.jpg binary
+# Preserve the original line endings of historical provenance metadata.
+games/trouble-magician/models/nn-*/promotion.json text eol=crlf

@@ -1,0 +1,51 @@
+{
+  "status": "promoted",
+  "date": "2026-11-08",
+  "family_size": 2,
+  "primary_games": 12000,
+  "primary_test": {
+    "opponent": "nn-ppo-v5-128 (previous default 2p expert)",
+    "games": 6000,
+    "seed": 60000000,
+    "model": "nn-r3-mixwide-160",
+    "sha256": "1dadd319d9423102abcba00a1b784733001e6d614b413f535a686291f28dcef0",
+    "win_share": 0.5201666666666667,
+    "mean_decision_ms": 0.16562524914162047,
+    "file": "reports/ai/nn-round3/holdout-duel/duel-vs-current.json",
+    "uncorrected_ci95": [
+      0.5083333333333333,
+      0.5318333333333334
+    ],
+    "familywise_ci95": [
+      0.5068312500000001,
+      0.5338333333333334
+    ]
+  },
+  "expert_models": {
+    "2": "nn-r3-mixwide-160",
+    "3": "nn-ppo-v6-128",
+    "4": "nn-ppo-v8-144",
+    "5": "nn-ppo-v6-128"
+  },
+  "unchanged_multiplayer_proof": "models/nn-round2/promotion.json",
+  "difficulty": {
+    "easy": "apprentice-v1",
+    "normal": "tactician-v1",
+    "hard": "planner-v3",
+    "expert": "public player count routed frozen neural model"
+  },
+  "secondary": "reports/ai/nn-round3/secondary/summary.json",
+  "scope": "Significant 2p improvement against previous neural expert under one preregistered test. Secondary style checks do not establish equivalence or universal dominance. No claim of global optimality. Experimental search, separate critic, prior gate and terminal guard are NOT enabled in the promoted expert.",
+  "final_family_report": "reports/ai/nn-round3/primary-summary.json",
+  "refine_not_promoted": {
+    "candidate": "nn-r3-refine-224",
+    "opponent": "nn-r3-mixwide-160",
+    "games": 6000,
+    "win_share": 0.5113333333333333,
+    "familywise_ci95": [
+      0.49933125,
+      0.5235020833333334
+    ],
+    "passed": false
+  }
+}

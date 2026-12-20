@@ -1,0 +1,122 @@
+/* Public history stays available even when there's no space for a sidebar. */
+.board-counts {display:flex;align-items:center;justify-content:flex-end;gap:3px 14px;flex-wrap:wrap;font-size:12px;}
+.board-counts>.muted,.see-history {white-space:nowrap;}
+.board-title>div:first-child {flex-shrink:0;}
+.see-history {background:transparent;color:var(--gold);border:0;font-weight:600;padding:5px 0;}
+.see-history:hover {text-decoration:underline;}
+[data-scene="day"] .see-history {color:#1b6250;}
+[data-scene="blood"] .see-history {color:#ffc3ab;}
+.board-panel .loading-odds {visibility:hidden;}
+.board-panel .passed-spell {filter:saturate(.4);border-style:dashed;}
+[data-scene="day"] .board-panel .passed-spell {background:#ece9dc;}
+[data-scene="day"] .board-panel .passed-spell .cast-label {color:#74512d;}
+@media(max-width:740px) {
+  .board-panel .coach-links button,.board-panel .hint-switch,.board-panel .see-history {min-height:30px;}
+}
+.chronicle {--ink-dim:#bbb6d0;--warning:#ffb4af;}
+[data-scene="day"] .chronicle {--ink-dim:#735d36;--warning:#983d28;}
+[data-scene="blood"] .chronicle {--ink-dim:#e0b5ae;}
+.history-choices {display:grid;grid-template-columns:1fr 1.5fr 1.3fr;gap:8px;}
+.history-choices select {width:100%;min-width:0;font-size:13px;padding:9px 6px;}
+.chronicle [data-timeline]>small {color:var(--ink-dim);font-size:11px;}
+.modal .chronicle .history-summary {margin:14px 0 8px;font-weight:600;font-size:13px;color:var(--ink-dim);}
+.chronicle ol {max-height:50vh;overflow-y:auto;padding:0 6px 0 0;margin:0 0 8px;list-style:none;}
+.chronicle li {border-top:1px dashed var(--line);display:grid;grid-template-columns:minmax(84px,30%) 1fr;
+  align-items:baseline;gap:8px;font-size:14px;padding:10px 0;line-height:1.6;overflow-wrap:anywhere;}
+.chronicle li small {font-size:11px;color:var(--ink-dim);}
+.chronicle li.miss span {color:var(--warning);}
+.chronicle .die {font-size:12px;color:var(--ink-dim);font-weight:700;white-space:nowrap;}
+@media (max-width:570px) {
+  .history-choices {grid-template-columns:1fr 1.2fr;gap:6px;}
+  .history-choices select {font-size:12px;}
+  .history-choices [data-face] {grid-column:1/-1;}
+  .board-counts {column-gap:8px;}
+  .board-panel .board-title {column-gap:5px;}
+  .chronicle li {font-size:13px;}
+}
+
+/* Keep the identity and public count visible on small play surfaces.
+   The entire spell card remains the target, with the effect in the guide. */
+@media (max-width:740px) {
+  [data-scene="day"] .room-page:has(.board-panel) .room-heading {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:0;
+    gap:5px 10px;padding:10px 0 12px;
+  }
+  [data-scene="day"] .room-page:has(.board-panel) .room-tools {display:contents;}
+  [data-scene="day"] .room-page:has(.board-panel) .room-tools button:not(.playback button) {justify-self:end;}
+  [data-scene="day"] .room-page:has(.board-panel) .playback {order:0;grid-area:2/1;justify-self:start;}
+  [data-scene="day"] .room-page:has(.board-panel) .room-heading h1 {font-size:17px;overflow-wrap:anywhere;}
+  [data-scene="day"] .room-page:has(.board-panel) .room-heading .eyebrow {font-size:10px;letter-spacing:1px;}
+  [data-scene="day"] .coach-line {flex-wrap:wrap;}
+  .room-page .coach-links {column-gap:8px;}
+  .room-page .coach-links .notes-link {padding:6px 0 3px;}
+  .room-page .board-title :is(.muted,.see-history) {font-size:11px;}
+  [data-scene] .board-panel .cast-grid {gap:13px 8px;}
+  [data-scene] .board-panel .cast-card {padding:7px 7px 0;}
+  [data-scene] .board-panel .cast-card>.icon {
+    margin-left:-13px;height:26px;width:26px;top:10px;
+  }
+  [data-scene] .board-panel .cast-card .cast-top {min-height:30px;}
+  [data-scene] .board-panel .cast-card strong {line-height:1.35;}
+  [data-scene] .board-panel .cast-card .spell-target {margin-bottom:3px;}
+  .room-page .board-panel .cast-card.has-read small {display:none;}
+  .room-page .board-panel .cast-card.has-read .spell-read {padding-bottom:5px;}
+  [data-scene="day"] .cast-card.has-read .spell-read b:not(.recommend) {font-size:13px;}
+  .room-page .board-panel .cast-card.has-read .odds-track {margin:2px 0;}
+}
+@media (max-width:420px) {
+  [data-scene="day"] .room-page:has(.board-panel) .room-heading h1 {font-size:16px;}
+  [data-scene="day"] .room-page:has(.board-panel) .room-tools button {padding-inline:7px;}
+  [data-scene="day"] .room-page:has(.board-panel) .room-heading .pill {margin-left:0;padding-inline:5px;}
+  .room-page .board-panel .cast-card.has-read .cast-label {display:none;}
+  .room-page .board-panel .cast-card.has-read.passed-spell .cast-label {
+    position:absolute;top:10px;left:50%;transform:translateX(-50%);
+    display:block;color:#62574c;width:52px;border:0;padding:0;
+    line-height:26px;font-size:10px;background:#dfdccc;border-radius:6px;
+  }
+  .room-page .board-panel .cast-card.has-read.passed-spell>.icon {display:none;}
+  .room-page .board-panel .cast-card.has-read .spell-read {padding-bottom:8px;}
+  .room-page .board-title {flex-wrap:wrap;}
+  .room-page .coach-links .notes-link {font-size:11px;}
+}
+@media (max-width:360px) {
+  [data-scene="day"] .room-page:has(.board-panel) .room-heading {column-gap:6px;}
+  [data-scene="day"] .room-page:has(.board-panel) .room-tools button {font-size:10px;padding-inline:5px;}
+  [data-scene="day"] .room-page:has(.board-panel) .room-heading .eyebrow {letter-spacing:0;}
+}
+
+/* A shared view of the last cast, points and tie-break. */
+.room-page .settlement {
+  --numbers:var(--accent,var(--gold));--quiet:var(--muted);
+  padding:21px clamp(14px,2vw,30px);margin-bottom:16px;overflow-wrap:anywhere;
+}
+[data-scene="stars"] .settlement {--quiet:#c5c2d8;}
+.settlement h2 {font-size:22px;line-height:1.45;margin:6px auto 8px;}
+.settlement .why,.settlement .leftovers {font-size:13px;line-height:1.6;margin:0 auto;color:var(--quiet);}
+.tally {width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.45;margin:14px auto 10px;font-variant-numeric:tabular-nums;}
+.tally th,.tally td {text-align:center;padding:7px 2px;border-bottom:1px solid var(--line);font-weight:500;}
+.tally thead th {font-size:12px;color:var(--quiet);padding-block:5px;}
+.tally th {width:12%;}
+.tally th:first-child {width:28%;text-align:left;padding-left:8px;}
+.tally th:last-child {width:17%;}
+.tally th:nth-child(3) {width:31%;}
+.tally td:nth-child(3),.tally small {font-size:12px;color:var(--quiet);}
+.tally .champion {background:var(--subtle,#f3ce8b12);}
+.tally .champion th,.tally b {color:var(--numbers);font-weight:700;}
+.tally i {font-style:normal;margin-right:3px;}
+.settlement .leftovers {font-size:12px;}
+.end-actions {display:flex;flex-wrap:wrap;gap:9px 16px;align-items:center;justify-content:center;margin-top:13px;}
+.end-actions:empty {display:none;}
+.end-actions button {padding:9px 16px;font-size:13px;}
+.end-actions button.text-btn {padding:8px 0;color:var(--numbers);}
+@media (max-width:740px) {
+  .room-page .settlement {padding:14px 12px;margin:0 0 12px;}
+  .room-page .settlement .eyebrow {display:block;letter-spacing:1px;font-size:11px;}
+  .settlement h2 {font-size:18px;}
+  .tally,.settlement .why {font-size:12px;}
+  .tally td:nth-child(3),.tally thead th,.settlement .leftovers {font-size:11px;}
+  .tally th:first-child {padding-left:3px;}
+  .tally small {display:none;}
+  .end-actions {gap:6px 10px;}
+  .end-actions button {font-size:12px;padding:8px 10px;}
+}

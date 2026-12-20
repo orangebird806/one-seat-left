@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>出包魔法师 · 第四轮 AI 实战复盘</title>
+<style>
+:root{--ink:#1b3735;--teal:#216461;--sub:#546863;--paper:#f7f5ed;--line:#d8dcd0;--light:#fffef9;--gold:#e6ba6a;--red:#9d4425;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1120px;margin:auto;width:92%}
+header,footer,.row,.spread,.brand,.segments,.controls{display:flex;align-items:center}
+header,footer,.spread{justify-content:space-between;gap:16px}
+header{height:74px;border-bottom:1px solid var(--line)}
+.brand{gap:12px;font-size:16px;letter-spacing:.04em}
+.brand svg{width:31px;height:38px;fill:var(--teal)}
+.brand span{color:var(--sub);font-size:13px;border-left:1px solid var(--line);padding-left:12px}
+nav{display:flex;gap:24px}
+a{color:var(--teal);text-underline-offset:5px}
+nav a{text-decoration:none;font-size:14px}
+a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit;cursor:pointer}
+button{border:1px solid var(--line);border-radius:8px;background:transparent;padding:8px 13px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d78122;outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);letter-spacing:-.025em;line-height:1.34}
+h1{font-size:clamp(29px,3.5vw,46px)}
+h2{font-size:clamp(24px,2.6vw,34px)}
+h3{font-size:17px}
+strong{font-weight:650}
+.intro{margin:34px 0 25px}
+.intro p{margin-top:10px;max-width:840px;font-size:16px}
+.eyebrow{font-weight:650;font-size:12px;letter-spacing:.12em;color:var(--teal);margin-bottom:8px}
+.note,small{color:var(--sub);font-size:13px;line-height:1.65}
+.lab{display:grid;grid-template-columns:minmax(315px,.86fr) minmax(460px,1.42fr);gap:28px;align-items:start}
+.segments{gap:2px;background:#e5e8dd;border:1px solid #dfe3d7;border-radius:10px;padding:3px}
+.segments button{flex:1 1 auto;white-space:nowrap;border:0;padding:8px 12px;color:#425853;font-weight:550;font-size:14px}
+.segments button[aria-pressed=true]{background:var(--teal);color:white;box-shadow:0 1px 3px #24413c24}
+.segments button:hover:not([aria-pressed=true]){background:#ffffff80}
+.options h3{margin:1px 0 10px}
+#listenText{margin:9px 0 17px;min-height:44px}
+#choices{display:grid;gap:9px}
+.path{position:relative;background:var(--light);padding:13px 15px 13px 42px;width:100%;text-align:left;line-height:1.5;border-radius:12px}
+.path::before{position:absolute;left:15px;top:19px;content:"";width:12px;height:12px;border-radius:50%;border:1px solid #a3b0a4}
+.path[aria-pressed=true]{background:#e6efe5;box-shadow:inset 0 0 0 1px var(--teal);border-color:var(--teal)}
+.path[aria-pressed=true]::before{background:var(--teal);box-shadow:inset 0 0 0 3px #e6efe5;border-color:var(--teal)}
+.path:hover{border-color:var(--teal)}
+.path .spread{font-size:16px;gap:4px}
+.path .winner{font-size:12px;padding:3px 8px;border-radius:6px;font-weight:600;background:#e9e8de;white-space:nowrap}
+.path .ours{color:white;background:var(--teal)}
+.path small{display:block;margin-top:5px}
+#how{margin-top:12px}
+.board{border-radius:18px;overflow:hidden;color:#edf6eb;background:radial-gradient(ellipse at top right,#285658,transparent 80%),#123b3b;box-shadow:0 8px 20px #193e3c12;padding:21px 24px}
+.board>.spread:first-child{padding-bottom:13px;border-bottom:1px solid #ffffff2b}
+.board select{border:1px solid #73908b;border-radius:6px;font-size:13px;background:#1b4546;padding:5px 7px}
+.board .note,.board small{color:#c0d6cd}
+#round{font-size:15px;font-weight:600}
+#move{min-height:62px;display:flex;align-items:center;color:#ffdc9b;font-size:19px;font-family:var(--serif);line-height:1.4;font-weight:bold}
+#move span{font-size:13px;font-weight:500;font-family:system-ui,sans-serif;margin-left:auto;padding-left:10px;color:#c0d6cd;white-space:nowrap}
+.party{display:grid;grid-template-columns:minmax(84px,1fr) 64px minmax(150px,1.65fr) 42px 42px;align-items:center;gap:6px;min-height:45px;padding:5px 10px;border:1px solid transparent;border-radius:8px}
+.party.head{font-size:12px;min-height:24px;color:#b8d4ca}
+.party b,.party>span:nth-last-child(-n+2){text-align:center}
+.party .role{font-size:12px;margin-left:7px;color:#b8d4ca}
+.party .life{display:flex;align-items:center;gap:7px}
+.hp{height:5px;background:#102f30;width:34px;border-radius:3px;overflow:hidden}
+.hp i{display:block;height:100%;background:#f4a88e}
+.party.actor{background:#e8bb690f;border-color:#e8bb697a}
+.party.actor .role{color:#f9d68f}
+.party.won{background:#366e5e;border-color:#a6dac6}
+.hand{display:flex;gap:4px}
+.stone{display:inline-grid;place-items:center;font-size:14px;font-weight:650;line-height:1;width:24px;height:28px;color:var(--ink);background:#e1f0e6;border-radius:6px;box-shadow:inset 0 -3px #0b3b3729}
+.stone[data-id="1"]{background:#ffcd78;color:#482a0c}
+.stone[data-id="2"],.stone[data-id="4"]{background:#d7ceea}
+.stone[data-id="5"],.stone[data-id="6"],.stone[data-id="7"]{background:#c5e0ec}
+.stone[data-id="0"]{background:#2b5554;color:#d7e6df;border:1px solid #739792}
+.controls{gap:10px;margin:15px 0 8px}
+.controls button{border-color:#97b7ac70;color:#f5f9ee;font-size:13px;padding:5px 9px;white-space:nowrap}
+.controls button:hover:not(:disabled){background:#ffffff24}
+.controls input{min-width:0;flex:1;accent-color:var(--gold)}
+#count{font-size:13px;white-space:nowrap;min-width:43px;text-align:center}
+.board .meta{font-size:12px;color:#b6ccbf}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 9px;margin-top:15px;border-top:1px solid #ffffff25;padding-top:13px}
+.legend span{display:flex;align-items:center;gap:6px;font-size:12px;color:#cee0d8}
+.legend .stone{width:17px;height:20px;font-size:11px;border-radius:4px;box-shadow:none}
+section.sub{border-top:1px solid var(--line);margin-top:38px;padding-top:32px}
+section.sub>p{margin-top:12px;max-width:900px}
+#numbers .spread{gap:22px;align-items:flex-start}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin:22px 0}
+.tile,.sheet{border-radius:14px;border:1px solid var(--line);background:var(--light)}
+.tile{padding:18px 22px}
+.tile strong{display:block;font:600 33px/1.3 var(--serif);margin:4px 0;color:var(--teal)}
+.tile .down,.down{color:var(--red)}
+.sheet{padding:18px 22px}
+table{border-collapse:collapse;width:100%;text-align:right;margin:8px 0}
+td,th{padding:12px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:500;font-size:13px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tr:last-child td{border:0}
+.sheet p{margin-top:10px}
+.sheet + .sheet{margin-top:16px}
+#coverRows .better{color:var(--teal)}
+.scale{display:inline-block;position:relative;width:82px;height:.8em;background:linear-gradient(to right,transparent 49%,#bdc5b8 49%,#bdc5b8 51%,transparent 51%);margin-right:8px}
+.scale i{position:absolute;top:21%;height:58%;border-radius:3px;background:currentColor}
+#coverRows td:last-child{font-weight:600}
+#coverRows td:last-child span:last-child{display:inline-block;min-width:54px}
+#coverRows small{display:block;white-space:nowrap;font-size:.84em;font-weight:400}
+#levels .segments button{padding:7px 16px}
+.ratings{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin:20px 0}
+.ratings .sheet{display:flex;flex-direction:column;justify-content:center}
+.ratings .feature{background:#e2ebde;border-color:#cfddcd}
+.ratings strong{font-size:37px}
+code{font:13px/1.5 ui-monospace,monospace}
+#levelTable th:nth-child(2),#levelTable td:nth-child(2){text-align:left}
+footer{border-top:1px solid var(--line);padding:20px 0 38px;margin-top:35px;color:var(--sub);font-size:13px}
+@media(max-width:960px){
+  .lab{grid-template-columns:minmax(295px,.8fr) minmax(408px,1.1fr);gap:16px}
+  .board{padding:16px}.party{grid-template-columns:78px 49px minmax(128px,1fr) 36px 33px;gap:3px;padding:4px 6px}
+  .hand{gap:3px}.stone{width:22px;height:25px}.hp{width:25px}
+  .party .role{margin-left:4px}
+  .tile,.sheet{padding:13px 16px}.path{padding-left:34px}.path::before{left:11px}
+  .ratings{grid-template-columns:1.65fr 1fr}
+}
+@media(max-width:820px){
+  main,header,footer{max-width:640px}
+  header{height:60px}.brand span{display:none}nav{gap:13px}
+  .intro{margin:24px 0 18px}
+  .lab,.ratings{grid-template-columns:1fr}.options h3{font-size:15px}
+  #listenText{min-height:unset;margin-bottom:9px}
+  .path{padding:10px 13px 10px 35px}.path::before{top:15px}
+  .path small{margin-top:2px}
+  .party{grid-template-columns:1fr 55px minmax(130px,1.45fr) 45px 40px}
+  .metrics{gap:9px}.tile strong{font-size:28px}
+  .ratings .feature{grid-row:1}
+  #levels>.spread,#numbers>.spread,.sheet>.spread{align-items:stretch;flex-direction:column;gap:12px}
+  .ratings strong{font-size:34px}
+  .scale{width:46px}
+}
+@media(max-width:575px){
+  body,.intro p{font-size:14px}.brand{gap:7px;font-size:14px}.brand svg{width:24px}
+  nav{gap:10px}nav a{font-size:13px}
+  .board{padding:14px 10px}.board>.spread:first-child,.board .spread{gap:5px}
+  .party{grid-template-columns:72px 28px minmax(109px,1fr) 32px 29px;padding:4px 3px;min-height:39px;font-size:13px}
+  .party .role{font-size:11px;margin-left:3px}.hp{display:none}
+  .hand{gap:2px}.stone{width:20px;height:23px;font-size:12px;border-radius:4px}
+  #move{font-size:16px;min-height:54px}#move span{font-size:12px}
+  .controls{gap:5px}.controls button{font-size:12px;padding:6px 7px}
+  .legend{gap:6px 3px}.legend span{font-size:11px;gap:3px}
+  .legend .stone{width:15px;height:18px}.meta{flex-wrap:wrap}
+  .metrics{grid-template-columns:1fr}.tile{display:grid;grid-template-columns:1fr auto;align-items:center}
+  .tile strong{font-size:25px}.tile small{grid-column:1/-1}.ratings .tile{display:block}
+  .segments button,#levels .segments button{font-size:13px;padding:7px 9px}
+  .sheet{padding:14px 12px}td,th{padding:10px 3px;font-size:12px}
+  code{font-size:11px}
+  .scale{display:none}
+  #cover button{font-size:12px;padding:7px 3px}
+  footer{flex-wrap:wrap}
+}
+@media(max-width:355px){
+  .party{grid-template-columns:63px 22px 101px 30px 25px;gap:2px;padding:4px 2px}
+  .hand .stone{width:18px}.legend{grid-template-columns:repeat(3,1fr)}
+  .segments button{padding:6px 5px}td,th{font-size:11px}
+  .board .note{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 36 44" aria-hidden="true"><path d="M18 0C16 15 13 19 0 22c13 3 16 7 18 22 2-15 5-19 18-22C23 19 20 15 18 0Zm0 13 5 9-5 9-5-9Z" fill-rule="evenodd"/><path d="M30 0c-1 6-2 7-6 8 4 1 5 2 6 8 1-6 2-7 6-8-4-1-5-2-6-8Z"/></svg><strong>出包魔法师</strong><span>第四轮 AI 实战复盘</span></div>
+ <nav aria-label="章节"><a href="#example">牌局</a><a href="#numbers">收益</a><a href="#levels">难度</a></nav>
+</header>
+<main>
+<noscript>请启用浏览器的 JavaScript 查看离线复盘。</noscript>
+<section id="example">
+ <div class="intro"><h1>故意念错巨龙，能骗走一场胜利吗？</h1><p id="situation"></p></div>
+ <div class="lab">
+  <div class="options">
+   <h3>下家怎么听这句话？</h3>
+   <div class="segments audience" role="group" aria-label="下家的判断"></div>
+   <p class="note" id="listenText"></p>
+   <div id="choices" role="group" aria-label="选择出牌分支"></div>
+   <p class="note" id="how">后两条路线的反噬、补牌和公开结果相同。最后一条只让下家忽略这一次喊牌传递的线索，方便看出误导起了多大作用。</p>
+  </div>
+  <div class="board">
+   <div class="spread"><span id="round"></span>
+    <select id="pov" aria-label="查看手牌的视角"><option value="all">复盘 · 显示所有手牌</option><option value="actor">喊话者视角</option><option value="target">下家视角</option></select>
+   </div>
+   <div id="move" aria-live="polite"></div>
+   <div class="party head"><span>座位</span><span>生命</span><span>手中法术</span><span>秘密石</span><span>积分</span></div>
+   <div id="players"></div>
+   <div class="controls">
+    <button id="start" type="button">起点</button><button id="prev" type="button" aria-label="上一步">←</button>
+    <input type="range" id="progress" aria-label="复盘步数" min="0" value="1">
+    <span id="count"></span>
+    <button id="next" type="button" aria-label="下一步">→</button><button id="end" type="button">结局</button>
+   </div>
+   <div class="spread meta"><span id="remind">实战中看不到自己的手牌。</span><span id="source"></span></div>
+   <div class="legend" id="legend"></div>
+  </div>
+ </div>
+</section>
+<section class="sub" id="numbers">
+ <div class="eyebrow">四人实战</div>
+ <h2>把没假喊的比赛也算进去</h2>
+ <p id="scope"></p>
+ <div class="metrics">
+  <div class="tile"><span>主动假喊的比赛</span><strong id="frequency"></strong><small id="numCalls"></small></div>
+  <div class="tile"><span>喊话者每千场净收益</span><strong id="net"></strong><small id="netCI"></small></div>
+  <div class="tile"><span>另外两家每千场合计净收益</span><strong id="others"></strong><small id="otherNote"></small></div>
+ </div>
+ <div class="sheet">
+  <div class="spread"><h3>只看有机会假喊的局面</h3><div class="segments audience" role="group" aria-label="比较下家反应"></div></div>
+  <p id="auditScope" class="note"></p>
+  <table><thead><tr><th>决策范围</th><th>正常打</th><th>假喊</th><th>忽略暗示</th><th>假喊净变化</th></tr></thead><tbody id="audits"></tbody></table>
+  <p id="comparison"></p><p class="note" id="precision"></p>
+ </div>
+ <div class="sheet">
+  <div class="spread"><h3>不念错也能误导吗？</h3>
+   <div class="segments" id="cover" role="group" aria-label="比较隐藏出牌线索的策略"></div>
+  </div>
+  <p>有两手牌的胜算相近时，优先选较少暴露别人手牌信息的那一手。下表只切换这项选择，两边都能假喊巨龙。</p>
+  <p id="coverNote" class="note"></p>
+  <table><thead><tr><th>另三席的打法</th><th>不藏招</th><th>藏招</th><th>变化（百分点）</th></tr></thead><tbody id="coverRows"></tbody></table>
+  <small id="coverScope"></small>
+ </div>
+</section>
+<section class="sub" id="levels">
+ <div class="spread"><div><div class="eyebrow">内置 AI</div><h2>按人数看四档难度</h2></div>
+  <div class="segments" id="sizes" role="group" aria-label="选择人数"></div>
+ </div>
+ <div class="ratings">
+  <div class="sheet"><table id="levelTable"><thead><tr><th>难度</th><th>版本</th><th>实测 Elo</th><th>目标</th><th>差值</th></tr></thead><tbody id="levelsBody"></tbody></table></div>
+  <div class="tile feature"><span id="field"></span><strong id="performance"></strong><small id="primary"></small></div>
+ </div>
+ <p class="note" id="method"></p>
+ <p>在「创建房间」中选择「内置 AI」，再给对应座位设置「专家」。首页快速开局的三名对手分别是简单、标准和困难。</p>
+</section>
+</main>
+<footer><span>第四轮 AI · 本地模拟与复盘 · 无需联网</span><a href="#example">回到牌局 ↑</a></footer>
+<script>
+"use strict";
+const data = /*DATA*/;
+const game = data.replay;
+const spells = ["停手","古代巨龙","黑暗幽灵","甜蜜的梦","猫头鹰","雷电风暴","暴风雪","火球术","魔法药水"];
+const people = {trust:"相信喊牌",guard:"提防假喊",r3:"上一代专家"};
+const notes = {
+ trust:"下家按常规打法推断。听到上家念错巨龙，就会怀疑自己手里也没有龙。",
+ guard:"下家也考虑另一种可能。上家看到了真正的巨龙，愿意扣自己的血来劝退对手。",
+ r3:"换成现在的困难，也就是上一代四人专家。它不根据对手为什么选择巨龙来更新持牌概率，后两条路线会相同。"
+};
+const titles = {ordinary:"正常出牌",feint:"故意喊巨龙",ignore:"假喊，但下家忽略暗示"};
+const $ = id => document.getElementById(id);
+const text = (id,v) => {$(id).textContent = v};
+const num = n => n.toLocaleString("zh-CN");
+const pct = (v,d=1) => (100*v).toFixed(d)+"%";
+const delta = (v,d=2) => (v>0?"+":"")+v.toFixed(d).replace("-","−");
+const interval = (values,scale) => values.map(v=>delta(v*scale)).join(" 至 ");
+const seat = n => (n+1)+" 号";
+const winners = list => list.map(seat).join("、");
+const actor = seat(game.actor), target = seat(game.target);
+const nameOf = (n) => n===game.actor?"喊话者":n===game.target?"下家":seat(n);
+let listener="trust", route="feint", step=1, n=4;
+const line = () => game.branches[listener][route];
+const last = () => line().frames.length;
+const card = s => `<b class="stone" data-id="${s}" title="${s?spells[s]:"未知"}">${s||"?"}</b>`;
+
+function setup(group, values, update) {
+ for(const [value,label] of Object.entries(values)){
+  const btn=document.createElement("button");
+  btn.type="button";btn.textContent=label;btn.value=value;
+  btn.onclick=()=>update(value);
+  group.append(btn);
+ }
+}
+function chooseButtons(group,value) {
+ for(const btn of group.children) btn.setAttribute("aria-pressed",String(btn.value===value));
+}
+function chooseListener(s) {
+ listener=s;
+ for(const group of document.querySelectorAll(".audience")) chooseButtons(group,s);
+ text("listenText",notes[s]);
+ for(const btn of $("choices").children){
+  const branch=game.branches[listener][btn.value];
+  const end=branch.frames.at(-1);
+  const guess=branch.guess==null?"本轮未等到下家施法":
+   `下家估计持龙 ${pct(branch.guess)}，首招念${spells[branch.reply]}`;
+  const label=end.winners.map(nameOf).join("、")+(end.winners.length>1?"同胜":"赢");
+  btn.innerHTML=`<span class="spread"><strong>${titles[btn.value]}</strong><span class="winner ${end.winners.includes(game.actor)?"ours":""}">${label}</span></span><small>${guess}</small>`;
+ }
+ chooseRoute(route);
+ showAudit();
+}
+function chooseRoute(s) {
+ route=s;chooseButtons($("choices"),s);
+ $("progress").max=last();
+ showStep(1);
+}
+function showStep(value){
+ step=Math.min(last(),Math.max(0,Number(value)));
+ const f=step?line().frames[step-1]:game.opening;
+ text("round",`第 ${f.round} 轮 · 牌堆 ${f.deck} 块`);
+ const pos=$("pov").value;
+ const hidden=pos==="all"||["round_end","finished"].includes(f.phase)?-1:game[pos];
+ let message=actor+" 准备施法";
+ if(step){
+  const code=f.code;
+  const action=code===13?"新一轮开始":code>8?seat(f.actor)+" 取秘密石":
+    code===0?seat(f.actor)+" 停手":seat(f.actor)+" 念"+spells[code]+(f.hit?"，成功":"，反噬 −"+f.loss);
+  message=action;
+ }
+ const result=f.winners.length?winners(f.winners)+" 胜":f.phase==="round_end"?"本轮结束":f.phase==="choose_secret"?"选择秘密石":"";
+ $("move").innerHTML=message+`<span>${result}</span>`;
+ $("players").innerHTML=f.players.map((p,i)=>{
+   const role=i===game.actor?"喊话者":i===game.target?"下家":"";
+   const active=f.winners.includes(i)?"won":i===(step?f.actor:f.turn)?"actor":"";
+   const faces=p.hand.map(s=>card(hidden===i?0:s)).join("")||"已清空";
+   return `<div class="party ${active}"><span>${seat(i)}<span class="role">${role}</span></span><span class="life">${p.hp}<span class="hp"><i style="width:${pct(p.hp/6)}"></i></span></span><span class="hand">${faces}</span><b>${p.secrets}</b><b>${p.score}</b></div>`;
+ }).join("");
+ text("remind",hidden<0?"复盘展示四家手牌，实战看不到自己的牌。":"已遮住"+seat(hidden)+"自己的手牌。");
+ $("progress").value=step;
+ text("count",step+" / "+last());
+ $("start").disabled=$("prev").disabled=!step;
+ $("end").disabled=$("next").disabled=step===last();
+}
+function showAudit(){
+ const selected=data.selected[listener];
+ $("audits").innerHTML=["eligible","selected"].map((key)=>{
+  const row=data[key][listener], label=key==="eligible"?"所有机会":"专家会选";
+  const change=delta(row.effect*100,1);
+  return `<tr><td>${label} · ${num(data[key].n)}</td><td>${pct(row.shares.ordinary)}</td><td>${pct(row.shares.feint)}</td><td>${pct(row.shares.ignore)}</td><td class="${row.effect<0?"down":""}">${change}</td></tr>`;
+ }).join("");
+ text("comparison",`下家是「${people[listener]}」时，在专家挑出的 ${num(data.selected.n)} 次机会里，假喊让下家 ${num(selected.stopped)} 次放弃了本来会念的巨龙。其中 ${num(selected.gained)} 次，喊话者最终拿到的胜利份额高于正常出牌。`);
+ const crosses=selected.interval[0]<=0 && selected.interval[1]>=0;
+ text("precision",`专家会选的局面里，假喊相对正常出牌的变化区间为 ${interval(selected.interval,100)} 个百分点。${crosses?"区间跨过零，这组收益方向还不确定。":""}按原始牌局重采样，同一组的九项比较合用 95% 区间。`);
+}
+function showCover(which){
+ chooseButtons($("cover"),which);
+ if(which==="expert"){
+   const rows=data.hiding.expert;
+   const names=["上一代专家","新旧规划混合","不同冒险偏好","简单、标准、困难","对下家藏招","对全桌藏招","多种误导混合"];
+   const count=rows.reduce((s,r)=>s+r.games,0);
+   $("coverRows").innerHTML=rows.map((r,i)=>{
+     const title=names[i]+`<small>${num(r.games)} 场</small>`;
+     return `<tr><td>${title}</td><td>${pct(r.disabled,2)}</td><td>${pct(r.enabled,2)}<small>改选 ${pct(r.changed_fraction)}</small></td><td class="${r.gain<0?"down":"better"}">${delta(100*r.gain)}<small>${interval(r.simultaneous95,100)}</small></td></tr>`;
+   }).join("");
+   text("coverNote",`最终专家在 ${num(count)} 场独立四人局里的对照结果。改选率只统计至少有两种可比较选择且没有假喊的决策，其中有多少次为了隐藏线索，放弃了原本的首选。`);
+   text("coverScope","每组牌桌用相同的发牌与座位轮换。最后一列下方是七组比较的同时 95% 区间，包含零表示暂时不能确定收益方向。其他三个选项展示开发期间的对照。");
+   return;
+ }
+ const names=["上一代专家","强弱混合","常规读牌","主动藏招","常假喊巨龙","能识别藏招"];
+ const before=data.hiding.rows[which==="table"?"ordinary":"learned"], after=data.hiding.rows[which];
+ const changes=after.map((x,i)=>100*(x-before[i]));
+ const peak=Math.max(...changes.map(Math.abs),0.1);
+ $("coverRows").innerHTML=changes.map((d,i)=>{
+   const w=50*Math.abs(d)/peak;
+   const mark=`<span class="scale" aria-hidden="true"><i style="left:${d<0?50-w:50}%;width:${w}%"></i></span>`;
+   return `<tr><td>${names[i]}</td><td>${pct(before[i],2)}</td><td>${pct(after[i],2)}</td><td class="${d<0?"down":"better"}">${mark}<span>${delta(d)}</span></td></tr>`;
+ }).join("");
+ text("coverNote",which==="table"?"按对手会读牌的可能性决定藏多少。双方都用原有的读牌模型。":
+   "双方都用学过识别藏招的读牌模型。"+(which==="both"?"按对手会读牌的可能性决定藏多少。":"等到有较强证据表明某个人会读牌，才考虑对他藏招。"));
+ text("coverScope",`每格 ${num(data.hiding.games)} 场四人局，同一行使用相同的发牌、座位轮换和对手。表中是开发时的获胜份额，细小差异可能来自抽样波动。`);
+}
+function showSizes(count){
+ n=Number(count);chooseButtons($("sizes"),String(n));
+ const group=data.tables[n];
+ $("levelsBody").innerHTML=group.levels.map((level,i)=>{
+  const target=i===1;
+  return `<tr><td><strong>${["简单","标准","困难","专家"][i]}</strong></td><td><code>${level.version}</code></td><td>${level.elo.toFixed(1)}</td><td>${target?level.target.toFixed(1):"—"}</td><td>${target?delta(level.elo-level.target,1):"—"}</td></tr>`;
+ }).join("");
+ text("field",`一名新专家对 ${n-1} 名旧专家的获胜份额`);
+ text("performance",pct(group.share,2));
+ text("primary",`共 ${num(group.games)} 场，同水平基准 ${pct(1/n)}。四种人数的同时 95% 区间中，本组为 ${group.interval.map(v=>pct(v)).join(" 至 ")}。`);
+}
+function init(){
+ const who=game.opening.players[game.actor];
+ text("situation",`${actor}有 ${who.hp} 点生命，能承受巨龙反噬。它看见龙就在 ${target}手里。轮到 ${target}时，念中这条龙就有机会赢下整场，可 ${target}看不到自己的牌。试试替换下家的判断和第一手出牌。`);
+ text("source",`牌局 ${game.seed} · 第 ${game.seq+1} 手起`);
+ $("legend").innerHTML=spells.slice(1).map((s,i)=>`<span>${card(i+1)}${s}</span>`).join("");
+ for(const group of document.querySelectorAll(".audience")) setup(group,people,chooseListener);
+ setup($("choices"),titles,chooseRoute);
+ for(const button of $("choices").children) button.className="path";
+ $("progress").oninput=e=>showStep(e.target.value);
+ $("start").onclick=()=>showStep(0); $("prev").onclick=()=>showStep(step-1);
+ $("next").onclick=()=>showStep(step+1); $("end").onclick=()=>showStep(last());
+ $("pov").onchange=()=>showStep(step);
+ const g=data.practical;
+ text("scope",`在 ${num(g.games)} 场四人验证中跟踪一名专家。第一次假喊时从同一状态再打一遍，对照路线只禁用该专家的假喊。独赢记 1 份，并列时平分。这里按这批牌桌的实际场数汇总。`);
+ text("frequency",pct(g.affected/g.games,3));
+ text("numCalls",`${num(g.affected)} 场触发，${g.caller_gains} 场更好，${g.caller_losses} 场更差，${g.caller_unchanged} 场不变。`);
+ text("net",delta(g.caller.change_per_game*1000)+" 份");
+ if(g.caller.change_per_game<0)$("net").classList.add("down");
+ text("netCI",`每千场同时 95% 区间为 ${interval(g.caller.simultaneous95,1000)} 份。`);
+ text("others",delta(g.others.change_per_game*1000)+" 份");
+ text("otherNote",`按同样的千场口径，下家为 ${delta(g.next.change_per_game*1000)} 份。`);
+ text("auditScope",`另取 ${num(data.matches)} 场回放，筛出下家可凭巨龙立即制胜、喊话者能承受反噬的时点。每次只强制改一手，比较喊话者打到整场结束的获胜份额。净变化单位为百分点。`);
+ text("method",`按人数独立估分，简单固定为 1000。困难保留上一代专家的模型。标准从 ${num(data.candidates)} 个候选版本中选取最接近简单和困难 Elo 中点的一个。相邻候选的误差区间可能重叠。简单版只在 1 血时避开上次自己念错的法术。`);
+ setup($("sizes"),{2:"2 人",3:"3 人",4:"4 人",5:"5 人"},showSizes);
+ setup($("cover"),{expert:"专家实测",table:"常规读牌",both:"识别藏招",selective:"择机藏招"},showCover);
+ chooseListener(listener);showCover("expert");showSizes(4);
+}
+init();
+</script>
+</body>
+</html>

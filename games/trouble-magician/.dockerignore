@@ -1,0 +1,15 @@
+target
+web/node_modules
+web/dist
+data
+.git
+*.log
+training/runs
+training/data
+.venv-train
+releases
+models/**/*.npz
+models/**/research
+artwork
+cases
+reports

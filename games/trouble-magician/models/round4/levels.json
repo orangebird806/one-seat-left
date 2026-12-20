@@ -1,0 +1,61 @@
+{
+  "candidates": 503,
+  "players": {
+    "2": {
+      "versions": {
+        "easy": "apprentice-v2",
+        "normal": "careful-23",
+        "hard": "r3"
+      },
+      "elo": {
+        "easy": 1000.0,
+        "normal": 1772.207,
+        "hard": 2544.577
+      },
+      "normal_target": 1772.2885,
+      "se_delta": 9.3653
+    },
+    "3": {
+      "versions": {
+        "easy": "apprentice-v2",
+        "normal": "blend-5.2",
+        "hard": "r3"
+      },
+      "elo": {
+        "easy": 1000.0,
+        "normal": 1546.1836,
+        "hard": 2093.2219
+      },
+      "normal_target": 1546.6109,
+      "se_delta": 8.3906
+    },
+    "4": {
+      "versions": {
+        "easy": "apprentice-v2",
+        "normal": "blend-5.9",
+        "hard": "r3"
+      },
+      "elo": {
+        "easy": 1000.0,
+        "normal": 1545.9765,
+        "hard": 2096.4485
+      },
+      "normal_target": 1548.2243,
+      "se_delta": 9.5536
+    },
+    "5": {
+      "versions": {
+        "easy": "apprentice-v2",
+        "normal": "blend-12",
+        "hard": "r3"
+      },
+      "elo": {
+        "easy": 1000.0,
+        "normal": 1599.8012,
+        "hard": 2197.6227
+      },
+      "normal_target": 1598.8114,
+      "se_delta": 9.2891
+    }
+  }
+}

@@ -1,0 +1,68 @@
+/* Recap opens only after a human has made a classroom decision. */
+.recap,.redo-question {color:var(--ink);}
+.recap-header {
+  display:flex;align-items:center;gap:14px;border-radius:14px;background:linear-gradient(115deg,#dfeecf,#fff9df);
+  border:1px solid #ced5ac;padding:12px 18px 12px 9px;
+}
+.recap-header .portrait {flex:none;width:84px;height:84px;}
+.modal .recap-header h2 {font-size:21px;margin:5px 0 3px;}
+.modal .recap-header p,.modal .redo-question .p-invitation p {margin:0;font:500 14px/1.7 var(--serif);color:#514227;}
+.recap-return {margin-bottom:10px;}
+.recap button,.recap-return button {
+  cursor:pointer;border:none;color:var(--accent);background:none;font:600 13px/1.5 var(--serif);padding:6px 0;
+}
+.recap button:focus-visible,.recap-return button:focus-visible,.redo-question button:focus-visible {
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+.recap-switch {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 6px;}
+.recap h3 {font:600 16px var(--serif);color:#61431e;margin:5px 0;}
+.recap-switch button::before {content:"＋　";}
+.recap-switch button[aria-pressed=true]::before {content:"−　";}
+.recap ul {list-style:none;padding:0;margin:0;display:grid;gap:8px;}
+.recap li {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;
+  padding:10px 14px;border-radius:10px;border:1px solid #decead;background:#fffdf4;
+  font-size:12px;font-variant-numeric:tabular-nums;
+}
+.recap-event,.recap-twins,.recap-actions {display:flex;align-items:center;flex-wrap:wrap;gap:3px 11px;}
+.recap-event {color:#7a5626;}
+.recap-event b {color:var(--accent);font:600 15px/1.45 var(--serif);}
+.recap-event em {font:500 12px/1.6 var(--serif);background:#f7ecd0;border-radius:5px;padding-inline:7px;}
+.recap-twins {grid-column:1;line-height:1.7;}
+.recap-twins b {color:#643918;font-weight:600;}
+.recap-twins small {font-size:11px;color:#715229;}
+.recap-actions {grid-column:2;grid-row:1/-1;justify-content:flex-end;gap:6px 12px;}
+.recap-event:has(+.recap-twins)~.recap-actions {grid-row:1/3;}
+.recap-actions button:first-child {border:1px solid #aac394;border-radius:8px;background:#eaf1d9;padding:7px 11px;}
+.recap-actions button:first-child:hover {background:#deedc7;}
+.recap button:not([data-quiz]):hover,.recap-return button:hover {text-decoration:underline;}
+.recap-more {margin-top:15px;}
+.recap-more summary {cursor:pointer;font:600 14px/1.7 var(--serif);color:var(--accent);padding:5px 0 10px;}
+.recap-foot {display:block;border-top:1px dashed #d3bc90;padding:10px 0 0;margin-top:11px;color:#775326;font-size:12px;}
+.redo-question .p-invitation .portrait {width:76px;height:76px;}
+.redo-question .p-invitation h1 {font-size:20px;}
+.redo-question .p-board table {width:100%;font-size:14px;}
+.redo-question .p-board,.redo-question .p-try {line-height:1.65;}
+.redo-question [data-skip-quiz] {font-size:13px;color:var(--accent);padding-left:0;margin-top:6px;}
+@media(max-width:610px) {
+  .recap-header {gap:9px;padding:9px 10px 10px 5px;}
+  .recap-header .portrait,.redo-question .p-invitation .portrait {width:58px;height:58px;}
+  .modal .recap-header h2,.redo-question .p-invitation h1 {font-size:17px;}
+  .modal .recap-header p,.modal .redo-question .p-invitation p {font-size:12px;}
+  .recap li {display:flex;flex-direction:column;align-items:stretch;padding:9px 11px;}
+  .recap-actions {justify-content:space-between;}
+  .recap-event {gap:3px 6px;}
+  .recap-event b {font-size:14px;}
+  .recap-event span,.recap-twins {font-size:11px;}
+  .redo-question .p-board table {font-size:12px;}
+  .recap h3,.redo-question .p-tag {font-size:14px;}
+  .recap button,.recap-return button {font-size:12px;}
+}
+@media(max-width:390px) {
+  .recap-header .portrait,.redo-question .p-invitation .portrait {width:48px;height:48px;}
+  .recap-header .eyebrow {font-size:9px;letter-spacing:.1em;}
+  .recap-event span {font-size:10px;}
+  .redo-question .p-board table {font-size:11px;}
+  .redo-question .p-tag {gap:4px;}
+  .redo-question .p-tag span {font-size:10px;}
+}

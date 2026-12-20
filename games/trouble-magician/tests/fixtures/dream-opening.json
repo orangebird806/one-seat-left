@@ -1,0 +1,117 @@
+{
+  "ruleset": "standard-1",
+  "sequence": 0,
+  "last_transition": null,
+  "viewer": 0,
+  "phase": "playing",
+  "turn": 0,
+  "round": 1,
+  "minimum": 1,
+  "board": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "deck_count": 12,
+  "secret_slots": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "legal_actions": [
+    {
+      "type": "cast",
+      "spell": 1
+    },
+    {
+      "type": "cast",
+      "spell": 2
+    },
+    {
+      "type": "cast",
+      "spell": 3
+    },
+    {
+      "type": "cast",
+      "spell": 4
+    },
+    {
+      "type": "cast",
+      "spell": 5
+    },
+    {
+      "type": "cast",
+      "spell": 6
+    },
+    {
+      "type": "cast",
+      "spell": 7
+    },
+    {
+      "type": "cast",
+      "spell": 8
+    }
+  ],
+  "players": [
+    {
+      "hp": 6,
+      "score": 0,
+      "hand_count": 5,
+      "hand": null,
+      "secret_count": 0,
+      "secrets": []
+    },
+    {
+      "hp": 6,
+      "score": 0,
+      "hand_count": 5,
+      "hand": [
+        3,
+        4,
+        6,
+        7,
+        8
+      ],
+      "secret_count": 0,
+      "secrets": null
+    },
+    {
+      "hp": 6,
+      "score": 0,
+      "hand_count": 5,
+      "hand": [
+        2,
+        6,
+        7,
+        8,
+        8
+      ],
+      "secret_count": 0,
+      "secrets": null
+    },
+    {
+      "hp": 6,
+      "score": 0,
+      "hand_count": 5,
+      "hand": [
+        3,
+        4,
+        6,
+        7,
+        8
+      ],
+      "secret_count": 0,
+      "secrets": null
+    }
+  ],
+  "winners": [],
+  "result": null,
+  "events": []
+}

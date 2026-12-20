@@ -1,0 +1,93 @@
+{
+  "status": "promoted",
+  "date": "2026-11-08",
+  "family_size": 4,
+  "primary_games": 17000,
+  "results": [
+    {
+      "players": 2,
+      "games": 6000,
+      "seed": 30000000,
+      "model": "residual-nn-v1/nn-ppo-v5-128",
+      "sha256": "9dbd0ffcdaf82923286a4d6618d641b03815b0cb13f46a244b22ec26d355cc89",
+      "win_share": 0.5613333333333334,
+      "ci95": [
+        0.5496666666666666,
+        0.5728333333333333
+      ],
+      "familywise_ci95": [
+        0.5455822916666666,
+        0.5765
+      ],
+      "mean_decision_ms": 0.1343064176994166,
+      "file": "reports/ai/nn-round2/holdout-duel/duel.json"
+    },
+    {
+      "players": 3,
+      "games": 3000,
+      "seed": 30100000,
+      "model": "residual-nn-v1/nn-ppo-v6-128",
+      "sha256": "e42172dae074278127d268cff1b7641791faed35665956707680312017e2c59c",
+      "win_share": 0.3845,
+      "ci95": [
+        0.36783333333333296,
+        0.40133333333333304
+      ],
+      "familywise_ci95": [
+        0.36249999999999993,
+        0.406
+      ],
+      "mean_decision_ms": 0.16345537987774283,
+      "file": "reports/ai/nn-round2/holdout-multiplayer/3-players.json"
+    },
+    {
+      "players": 4,
+      "games": 4000,
+      "seed": 30200000,
+      "model": "residual-nn-v1/nn-ppo-v8-144",
+      "sha256": "68261479ba71b5f1543829ae4d47c8b4f1949b1f2074869503ba92104cb8bbad",
+      "win_share": 0.300375,
+      "ci95": [
+        0.28675,
+        0.3135
+      ],
+      "familywise_ci95": [
+        0.283625,
+        0.318375
+      ],
+      "mean_decision_ms": 0.18716727682622722,
+      "file": "reports/ai/nn-round2/holdout-multiplayer/4-players.json"
+    },
+    {
+      "players": 5,
+      "games": 4000,
+      "seed": 30300000,
+      "model": "residual-nn-v1/nn-ppo-v6-128",
+      "sha256": "e42172dae074278127d268cff1b7641791faed35665956707680312017e2c59c",
+      "win_share": 0.238125,
+      "ci95": [
+        0.2252499999999997,
+        0.2509999999999994
+      ],
+      "familywise_ci95": [
+        0.2225,
+        0.254
+      ],
+      "mean_decision_ms": 0.13287093858804672,
+      "file": "reports/ai/nn-round2/holdout-multiplayer/5-players.json"
+    }
+  ],
+  "expert_models": {
+    "2": "nn-ppo-v5-128",
+    "3": "nn-ppo-v6-128",
+    "4": "nn-ppo-v8-144",
+    "5": "nn-ppo-v6-128"
+  },
+  "difficulty": {
+    "easy": "apprentice-v1",
+    "normal": "tactician-v1",
+    "hard": "planner-v3",
+    "expert": "player-count-routed frozen neural model"
+  },
+  "scope": "Significant against frozen planner-v3 under the registered protocol. No claim of universal dominance or global optimality."
+}

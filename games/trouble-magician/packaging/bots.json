@@ -1,0 +1,38 @@
+{
+  "builtin": [
+    {
+      "difficulty": "easy",
+      "label": "简单",
+      "version": "apprentice-v2"
+    },
+    {
+      "difficulty": "normal",
+      "label": "标准",
+      "version": "by-player-count",
+      "versions_by_players": {
+        "2": "careful-23",
+        "3": "blend-5.2",
+        "4": "blend-5.9",
+        "5": "blend-12"
+      }
+    },
+    {
+      "difficulty": "hard",
+      "label": "困难",
+      "version": "r3",
+      "models_by_players": {
+        "2": "nn-r3-mixwide-160",
+        "3": "nn-ppo-v6-128",
+        "4": "nn-ppo-v8-144",
+        "5": "nn-ppo-v6-128"
+      }
+    },
+    {
+      "difficulty": "expert",
+      "label": "血月",
+      "version": "expectimax-v4"
+    }
+  ],
+  "engine": "magician-ai.exe",
+  "note": "四档 AI 已编译进 magician-server.exe。首页可以直接选择「血月挑战」或「学习模式」。"
+}

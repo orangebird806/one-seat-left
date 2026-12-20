@@ -1,0 +1,110 @@
+{
+  "matches": 26400,
+  "policy": "owl:hold:adjust-100:field-68:reach:candidate:v2:mix:5:10:120:25",
+  "sole_threats": 1621,
+  "spells": {
+    "2": 456,
+    "3": 1,
+    "5": 104,
+    "6": 74
+  },
+  "all": {
+    "cases": 635,
+    "matches": 627,
+    "caller": {
+      "ordinary": 0.36929133858267715,
+      "feint": 0.08818897637795275,
+      "ignore": 0.04566929133858268
+    },
+    "target_calls": {
+      "feint": 177,
+      "ignore": 371
+    },
+    "deterred": 195,
+    "deterred_and_improved": 13,
+    "net": {
+      "effect": -0.2811023622047244,
+      "se": 0.020962320789675748,
+      "better": 26,
+      "worse": 204
+    },
+    "information": {
+      "effect": 0.04251968503937008,
+      "se": 0.009700251531121902,
+      "better": 33,
+      "worse": 6
+    },
+    "next_seat": {
+      "effect": 0.12755905511811025,
+      "se": 0.026602171102631803,
+      "better": 187,
+      "worse": 107
+    }
+  },
+  "low_equity": {
+    "cases": 172,
+    "matches": 172,
+    "caller": {
+      "ordinary": 0.040697674418604654,
+      "feint": 0.03488372093023256,
+      "ignore": 0.029069767441860465
+    },
+    "target_calls": {
+      "feint": 50,
+      "ignore": 95
+    },
+    "deterred": 46,
+    "deterred_and_improved": 2,
+    "net": {
+      "effect": -0.005813953488372093,
+      "se": 0.019333890844491542,
+      "better": 5,
+      "worse": 6
+    },
+    "information": {
+      "effect": 0.005813953488372093,
+      "se": 0.013030770014609956,
+      "better": 3,
+      "worse": 2
+    },
+    "next_seat": {
+      "effect": -0.22093023255813954,
+      "se": 0.043480375058073756,
+      "better": 13,
+      "worse": 51
+    }
+  },
+  "followup_low_equity": {
+    "cases": 95,
+    "matches": 95,
+    "caller": {
+      "ordinary": 0.042105263157894736,
+      "feint": 0.031578947368421054,
+      "ignore": 0.042105263157894736
+    },
+    "target_calls": {
+      "feint": 22,
+      "ignore": 49
+    },
+    "deterred": 28,
+    "deterred_and_improved": 0,
+    "net": {
+      "effect": -0.010526315789473684,
+      "se": 0.023637505273752735,
+      "better": 2,
+      "worse": 3
+    },
+    "information": {
+      "effect": -0.010526315789473684,
+      "se": 0.018296652421500654,
+      "better": 1,
+      "worse": 2
+    },
+    "next_seat": {
+      "effect": -0.22105263157894736,
+      "se": 0.056352250339692565,
+      "better": 6,
+      "worse": 27
+    }
+  }
+}

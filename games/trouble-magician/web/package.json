@@ -1,0 +1,16 @@
+{
+  "name": "trouble-magician-web",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node ../tools/prepare.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "prebuild": "node ../tools/prepare.mjs",
+    "build": "tsc --noEmit && vite build"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vite": "^7.2.2"
+  }
+}

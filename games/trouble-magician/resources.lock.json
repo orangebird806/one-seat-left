@@ -1,0 +1,142 @@
+{
+  "tag": "v2.0",
+  "packs": {
+    "models": {
+      "name": "trouble-magician-v2.0-models.zip",
+      "files": {
+        "models/nn-round2/nn-ppo-v6-128.json": {
+          "bytes": 873379,
+          "sha256": "e42172dae074278127d268cff1b7641791faed35665956707680312017e2c59c"
+        },
+        "models/nn-round2/nn-ppo-v8-144.json": {
+          "bytes": 873347,
+          "sha256": "68261479ba71b5f1543829ae4d47c8b4f1949b1f2074869503ba92104cb8bbad"
+        },
+        "models/nn-round3/nn-r3-mixwide-160.json": {
+          "bytes": 2095802,
+          "sha256": "1dadd319d9423102abcba00a1b784733001e6d614b413f535a686291f28dcef0"
+        },
+        "models/round4/feint-1.bin": {
+          "bytes": 659464,
+          "sha256": "8d912652e032ce2a5f4a31eb971029a808856c2b0f5becda740b334fba22f0b8"
+        },
+        "models/round4/feint-2.bin": {
+          "bytes": 659464,
+          "sha256": "4d9a1fadd4652ff2d22281281f6faea0c5b78f2ae0dbc32d42b1b5d8d76c55e2"
+        },
+        "models/round4/feint-3.bin": {
+          "bytes": 659464,
+          "sha256": "8cf06e0d8176f0ee4dee953e0bb3fe57c8a26a3668ef9e93217a036de6feb216"
+        },
+        "models/round4/feint-4.bin": {
+          "bytes": 659464,
+          "sha256": "f0ebc8528d26e62925c97058d08c601f2aec18e7d8de70321697bfbc5ba01486"
+        },
+        "models/round4/mixed-four.bin": {
+          "bytes": 603208,
+          "sha256": "5fa76f78dd2c5ac033e7e1a99eee98c94e321c31cdc4f3dfd9ed6f967e809034"
+        },
+        "models/round4/observer-four.bin": {
+          "bytes": 658008,
+          "sha256": "ed7a06877fb434ff06f5de6503cb14a12a480d53fc7a434a273001ea183f7c2c"
+        },
+        "models/round4/observer-general.bin": {
+          "bytes": 644040,
+          "sha256": "c9fb98fae87e2fb5b4572f620c9995eaac2b0773bf9e5e9095e5cf711bbadd53"
+        },
+        "models/round4/profile-four.bin": {
+          "bytes": 983040,
+          "sha256": "5bef0fae7035ef9726be21be40ff121d157a8eeb2961aac91999b1b05070f586"
+        },
+        "models/round4/residual-four.bin": {
+          "bytes": 207284,
+          "sha256": "4a2f5d7e46aa2ec409a4e42bff5322b30ad41ff1031397ad16edb2beac505283"
+        },
+        "models/round4/round-equity.bin": {
+          "bytes": 727552,
+          "sha256": "c851c0a3c7405e06cd63d27cfb906676f9628d77d9cb6d8a4df6b312481bd77d"
+        },
+        "models/round4/value-four.bin": {
+          "bytes": 582728,
+          "sha256": "3a0640beaaefdfab048e634b9c1c5e06655f944f0c50dbd0114016b80f732256"
+        },
+        "models/round4/value-general.bin": {
+          "bytes": 658492,
+          "sha256": "9b319572f25895cdd4c939df5f17525e719d8f527c7b48b93b02de2cf41d767c"
+        }
+      },
+      "bytes": 8829424,
+      "sha256": "1b33045a16790cf6c3d4260e6b5ca7639ddf2b945fbd48bbe5ad1de58d4b3639"
+    },
+    "art": {
+      "name": "trouble-magician-v2.0-art.zip",
+      "files": {
+        "web/src/art/apprentice.webp": {
+          "bytes": 95318,
+          "sha256": "d80cc39f409c87d00c25a866d015cb4e674ac3d04faa1a458c6e855f01cde736"
+        },
+        "web/src/art/blood.webp": {
+          "bytes": 101866,
+          "sha256": "1e696415f38d46448816f0381a2394e8397295fa777fbe97cb584c5991a9409b"
+        },
+        "web/src/art/elder.webp": {
+          "bytes": 65632,
+          "sha256": "a238e1f71fc3276e24c8d761281e04852ae11bcf90b91e5b2cc9ceac87f0c463"
+        },
+        "web/src/art/guide.webp": {
+          "bytes": 102294,
+          "sha256": "12f409a7bcaac3814fb017d7bdf071722f84a5435bfd28ab11c262bd6ad248d4"
+        },
+        "web/src/art/observatory-day.webp": {
+          "bytes": 332238,
+          "sha256": "604a77275c36bd397ce9ad8d62c9f42a4875dbc4f1f7b00510b6e459dda96403"
+        },
+        "web/src/art/observatory-night.webp": {
+          "bytes": 262246,
+          "sha256": "f232252ece1214afcb24d2e67327241e25494e7375466e93255a88a05faabc31"
+        },
+        "web/src/art/observatory-stars.webp": {
+          "bytes": 387584,
+          "sha256": "f06904732326a07afa39161196cef940105fd8ff2db3b90961e6882dd8d6886a"
+        },
+        "web/src/art/scholar.webp": {
+          "bytes": 79482,
+          "sha256": "429b95c5fc0a94c6fe3da071e6b4cb76bdf43b60977404e4d7cc4cdeab050c65"
+        }
+      },
+      "bytes": 1428174,
+      "sha256": "348356c8420a90698c49bd77da03742121bec36c6cd375ea78edb5284de96bd1"
+    },
+    "test-models": {
+      "name": "trouble-magician-v2.0-test-models.zip",
+      "files": {
+        "models/nn-round1/nn-ppo-v2-020.json": {
+          "bytes": 873915,
+          "sha256": "d79b3f79fdb925d8c887e145b96acf88c0b7bccdb0d67f3ea6db24428c77fa72"
+        },
+        "models/nn-round2/nn-ppo-v3-064.json": {
+          "bytes": 871743,
+          "sha256": "9f0f63896d0c70848d03fe27373a0842a5cf06276665e4e7c84e372bf0025e09"
+        },
+        "models/round4/observer-v2.bin": {
+          "bytes": 422856,
+          "sha256": "65146ff9dfe7389393f384ee534fa93d5a1a5d5bd63223de2e0d8a93ad5ddde4"
+        },
+        "models/round4/reader-v1.bin": {
+          "bytes": 193116,
+          "sha256": "7983dc4620f73d24462ba7402a0518e96238c484b6cfb975f28c07b58644b2df"
+        },
+        "models/round4/value-v1.bin": {
+          "bytes": 190908,
+          "sha256": "ff8af1ad2f9c9179106a5e8a80ae7a69244b836abc227ac2347fda33884cc56e"
+        },
+        "models/round4/value-v2.bin": {
+          "bytes": 190908,
+          "sha256": "c1830dd88228804076057c3dd52bffbdde182ee780acdb0a89aec8e1230e00df"
+        }
+      },
+      "bytes": 1707537,
+      "sha256": "947e94d112f86d208f0545df8da1df8d8520d4198a6ca5cd8ae085436240d25f"
+    }
+  }
+}
